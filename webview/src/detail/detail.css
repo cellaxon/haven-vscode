@@ -1,0 +1,522 @@
+/* 컨테이너 상세(편집기 영역). Haven Desktop 상세 패널의 머리(이름·상태·도구)와 세그먼트 탭,
+   카드 배치를 따른다. 넓은 편집기에서는 카드를 두 단으로 놓는다. */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.detail-header {
+  padding: 16px 24px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title-line,
+.status-line,
+.tool-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-line h1 {
+  margin: 0;
+  font-size: 1.35em;
+  font-weight: 600;
+}
+
+.status-line {
+  gap: 8px;
+}
+
+.tool-line {
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tabs {
+  max-width: 520px;
+}
+
+.detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 24px 24px;
+}
+
+.detail-body[hidden] {
+  display: none;
+}
+
+.cards {
+  columns: 2 420px;
+  column-gap: 12px;
+}
+
+.cards > .card,
+.cards > .notice,
+.cards > p {
+  break-inside: avoid;
+  margin: 0 0 12px;
+}
+
+.cards.usage {
+  columns: 1;
+  max-width: 760px;
+}
+
+.card-title.toggle {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.card-title.toggle[aria-expanded='true'] {
+  margin-bottom: 8px;
+}
+
+.card-title .value {
+  color: var(--text);
+  font-size: 1.15em;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-gap {
+  margin-top: 10px;
+}
+
+.contents {
+  display: contents;
+}
+
+.plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plain > li + li {
+  margin-top: 4px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.line.wrap {
+  flex-wrap: wrap;
+}
+
+.health-log {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.92em;
+}
+
+.health-log li + li {
+  margin-top: 3px;
+}
+
+.small {
+  font-size: 0.88em;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--info);
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.toolbar.wrap {
+  flex-wrap: wrap;
+}
+
+.toolbar .search {
+  max-width: 340px;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.select.narrow {
+  width: auto;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+}
+
+.sparkline-wrap {
+  position: relative;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+
+.sparkline-caption {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  color: var(--text-muted);
+  font-size: 0.8em;
+  line-height: 1;
+}
+
+.sparkline rect.primary {
+  fill: var(--primary);
+}
+
+.sparkline rect.running {
+  fill: var(--running);
+}
+
+/* ── 로그 ─────────────────────────────────────────────────────────── */
+
+.logs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.log-view {
+  flex: 1;
+  min-height: 160px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* 터미널처럼 밝은 테마에서도 어두운 바탕(Haven Desktop과 같음). */
+  background: var(--terminal-bg);
+  color: var(--terminal-fg);
+  font-family: var(--mono);
+  font-size: var(--vscode-editor-font-size, 12px);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.log-view.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-line {
+  display: flex;
+  gap: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 18px;
+}
+
+.log-line.stderr .log-text {
+  color: var(--terminal-red);
+}
+
+.log-time {
+  flex-shrink: 0;
+  color: var(--terminal-dim);
+  user-select: none;
+}
+
+.log-empty {
+  padding: 12px 0;
+}
+
+.log-status {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 6px;
+}
+
+/* ── 파일 ─────────────────────────────────────────────────────────── */
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.crumb button {
+  border: 0;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.crumb button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.crumb button.current {
+  background: var(--pressed);
+  color: var(--text);
+}
+
+.file-table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 130px 100px;
+  gap: 12px;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  cursor: default;
+  user-select: none;
+}
+
+.file-row.head {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  border-bottom: 1px solid var(--border);
+}
+
+.file-row:not(.head):hover {
+  background: var(--hover);
+}
+
+.file-row.selected {
+  background: var(--pressed);
+}
+
+.file-table:focus-visible .file-row.selected {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.file-name .folder {
+  color: var(--primary);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-empty {
+  padding: 14px 10px;
+}
+
+.hint {
+  margin-top: 8px;
+}
+
+@media (max-width: 620px) {
+  .file-row {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+  .file-row > :nth-child(3),
+  .file-row > .mode {
+    display: none;
+  }
+}
+
+/* ── 파일 창(두 칸) ───────────────────────────────────────────────── */
+
+.file-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+}
+
+.file-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.file-pane.drop-target {
+  outline: 2px dashed var(--primary);
+  outline-offset: -2px;
+}
+
+.file-pane .file-table {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  border-color: transparent;
+  background: transparent;
+}
+
+.file-pane .file-row {
+  grid-template-columns: minmax(0, 1fr) 80px 120px;
+}
+
+.pane-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.crumb-sep {
+  padding: 0 2px;
+}
+
+.transfer-buttons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.file-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.open-file {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+/* 좁은 편집기: 위아래로 쌓고 가운데 단추를 가로로 */
+@media (max-width: 760px) {
+  .file-window {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(240px, 1fr) auto minmax(240px, 1fr) auto;
+  }
+  .transfer-buttons {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .transfer-buttons .icon-btn svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* ── 겹침 표 ───────────────────────────────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  overflow-y: auto;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 760px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.sheet h2 {
+  margin: 0 0 6px;
+  font-size: 1.1em;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.clash-table {
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.clash-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 5px 10px;
+}
+
+.clash-row + .clash-row {
+  border-top: 1px solid var(--border);
+}
+
+.clash-row.head {
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.clash-row.disabled {
+  opacity: 0.55;
+}
+
+.clash-row .newer {
+  color: var(--running-text);
+  font-weight: 600;
+}

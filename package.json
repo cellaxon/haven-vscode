@@ -1,0 +1,526 @@
+{
+  "name": "haven-vscode",
+  "displayName": "Haven for VS Code",
+  "description": "%extension.description%",
+  "version": "0.2.3",
+  "private": true,
+  "publisher": "cellaxon",
+  "license": "MIT",
+  "homepage": "https://cellaxon.com/products/haven-vscode/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cellaxon/haven-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cellaxon/haven-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.106.0",
+    "node": ">=22"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "wslc",
+    "wsl",
+    "containers",
+    "docker",
+    "images",
+    "volumes"
+  ],
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#0B1120",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "haven",
+          "title": "Haven",
+          "icon": "resources/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "haven": [
+        {
+          "type": "webview",
+          "id": "haven.sidebar",
+          "name": "%view.sidebar%",
+          "icon": "resources/activity.svg",
+          "contextualTitle": "Haven"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "haven.refresh",
+        "title": "%command.refresh%",
+        "category": "Haven",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "haven.runContainer",
+        "title": "%command.runContainer%",
+        "category": "Haven",
+        "icon": "$(play)"
+      },
+      {
+        "command": "haven.composeUp",
+        "title": "%command.composeUp%",
+        "category": "Haven",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "haven.pullImage",
+        "title": "%command.pullImage%",
+        "category": "Haven",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "haven.checkUpdates",
+        "title": "%command.checkUpdates%",
+        "category": "Haven",
+        "icon": "$(arrow-circle-up)"
+      },
+      {
+        "command": "haven.buildImage",
+        "title": "%command.buildImage%",
+        "category": "Haven",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "haven.loadImage",
+        "title": "%command.loadImage%",
+        "category": "Haven",
+        "icon": "$(file-symlink-file)"
+      },
+      {
+        "command": "haven.importImage",
+        "title": "%command.importImage%",
+        "category": "Haven",
+        "icon": "$(file-zip)"
+      },
+      {
+        "command": "haven.createVolume",
+        "title": "%command.createVolume%",
+        "category": "Haven",
+        "icon": "$(database)"
+      },
+      {
+        "command": "haven.createNetwork",
+        "title": "%command.createNetwork%",
+        "category": "Haven",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "haven.pruneContainers",
+        "title": "%command.pruneContainers%",
+        "category": "Haven",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "haven.pruneImages",
+        "title": "%command.pruneImages%",
+        "category": "Haven",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "haven.pruneVolumes",
+        "title": "%command.pruneVolumes%",
+        "category": "Haven",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "haven.pruneNetworks",
+        "title": "%command.pruneNetworks%",
+        "category": "Haven",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "haven.registryLogin",
+        "title": "%command.registryLogin%",
+        "category": "Haven",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "haven.registryLogout",
+        "title": "%command.registryLogout%",
+        "category": "Haven",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "haven.openSettings",
+        "title": "%command.openSettings%",
+        "category": "Haven",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "haven.showLog",
+        "title": "%command.showLog%",
+        "category": "Haven",
+        "icon": "$(output)"
+      },
+      {
+        "command": "haven.clearActivity",
+        "title": "%command.clearActivity%",
+        "category": "Haven",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "haven.clearTransfers",
+        "title": "%command.clearTransfers%",
+        "category": "Haven",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "haven.setupGuide",
+        "title": "%command.setupGuide%",
+        "category": "Haven",
+        "icon": "$(question)"
+      },
+      {
+        "command": "haven.manageEngines",
+        "title": "%command.manageEngines%",
+        "category": "Haven",
+        "icon": "$(server-environment)"
+      },
+      {
+        "command": "haven.openContainer",
+        "title": "%command.openContainer%",
+        "category": "Haven",
+        "icon": "$(info)"
+      },
+      {
+        "command": "haven.showContainerLogs",
+        "title": "%command.showContainerLogs%",
+        "category": "Haven",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "haven.openTerminal",
+        "title": "%command.openTerminal%",
+        "category": "Haven",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "haven.browseFiles",
+        "title": "%command.browseFiles%",
+        "category": "Haven",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "haven.show.containers",
+        "title": "%command.show.containers%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.images",
+        "title": "%command.show.images%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.volumes",
+        "title": "%command.show.volumes%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.networks",
+        "title": "%command.show.networks%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.ports",
+        "title": "%command.show.ports%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.activity",
+        "title": "%command.show.activity%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.usage",
+        "title": "%command.show.usage%",
+        "category": "Haven"
+      },
+      {
+        "command": "haven.show.system",
+        "title": "%command.show.system%",
+        "category": "Haven"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "haven.runContainer",
+          "when": "view == haven.sidebar",
+          "group": "0_main@5"
+        },
+        {
+          "command": "haven.refresh",
+          "when": "view == haven.sidebar",
+          "group": "0_main@10"
+        },
+        {
+          "command": "haven.composeUp",
+          "when": "view == haven.sidebar",
+          "group": "1_create@5"
+        },
+        {
+          "command": "haven.pullImage",
+          "when": "view == haven.sidebar",
+          "group": "1_create@10"
+        },
+        {
+          "command": "haven.buildImage",
+          "when": "view == haven.sidebar",
+          "group": "1_create@20"
+        },
+        {
+          "command": "haven.loadImage",
+          "when": "view == haven.sidebar",
+          "group": "1_create@30"
+        },
+        {
+          "command": "haven.importImage",
+          "when": "view == haven.sidebar",
+          "group": "1_create@35"
+        },
+        {
+          "command": "haven.createVolume",
+          "when": "view == haven.sidebar",
+          "group": "1_create@40"
+        },
+        {
+          "command": "haven.createNetwork",
+          "when": "view == haven.sidebar",
+          "group": "1_create@50"
+        },
+        {
+          "command": "haven.checkUpdates",
+          "when": "view == haven.sidebar",
+          "group": "1_create@60"
+        },
+        {
+          "command": "haven.registryLogin",
+          "when": "view == haven.sidebar",
+          "group": "2_registry@10"
+        },
+        {
+          "command": "haven.registryLogout",
+          "when": "view == haven.sidebar",
+          "group": "2_registry@20"
+        },
+        {
+          "command": "haven.pruneContainers",
+          "when": "view == haven.sidebar",
+          "group": "3_prune@10"
+        },
+        {
+          "command": "haven.pruneImages",
+          "when": "view == haven.sidebar",
+          "group": "3_prune@20"
+        },
+        {
+          "command": "haven.pruneVolumes",
+          "when": "view == haven.sidebar",
+          "group": "3_prune@30"
+        },
+        {
+          "command": "haven.pruneNetworks",
+          "when": "view == haven.sidebar",
+          "group": "3_prune@40"
+        },
+        {
+          "command": "haven.manageEngines",
+          "when": "view == haven.sidebar",
+          "group": "9_misc@5"
+        },
+        {
+          "command": "haven.showLog",
+          "when": "view == haven.sidebar",
+          "group": "9_misc@10"
+        },
+        {
+          "command": "haven.openSettings",
+          "when": "view == haven.sidebar",
+          "group": "9_misc@20"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "haven.buildImage",
+          "when": "resourceFilename =~ /^(Dockerfile|Containerfile)(\\..*)?$/i || resourceExtname == .dockerfile",
+          "group": "7_modification@90"
+        },
+        {
+          "command": "haven.composeUp",
+          "when": "resourceFilename =~ /^(docker-)?compose(\\.[\\w-]+)?\\.ya?ml$/i",
+          "group": "7_modification@91"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Haven",
+      "properties": {
+        "haven.wslcPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.wslcPath%"
+        },
+        "haven.session": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.session%"
+        },
+        "haven.refreshInterval": {
+          "type": "number",
+          "default": 5,
+          "minimum": 2,
+          "maximum": 300,
+          "description": "%config.refreshInterval%"
+        },
+        "haven.groupLabels": {
+          "type": "array",
+          "default": [
+            "com.docker.compose.project"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "%config.groupLabels%"
+        },
+        "haven.groupByDefault": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.groupByDefault%"
+        },
+        "haven.appearance.palette": {
+          "type": "string",
+          "default": "vscode",
+          "enum": [
+            "vscode",
+            "haven"
+          ],
+          "enumDescriptions": [
+            "%config.palette.vscode%",
+            "%config.palette.haven%"
+          ],
+          "description": "%config.palette%"
+        },
+        "haven.language": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "ko"
+          ],
+          "description": "%config.language%"
+        },
+        "haven.notifications.unhealthy": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifyUnhealthy%"
+        },
+        "haven.notifications.unexpectedExit": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifyExit%"
+        },
+        "haven.terminal.shell": {
+          "type": "string",
+          "default": "/bin/sh",
+          "pattern": "^/[A-Za-z0-9/_.-]+$",
+          "description": "%config.shell%"
+        },
+        "haven.logs.tail": {
+          "type": "number",
+          "default": 500,
+          "minimum": 10,
+          "maximum": 100000,
+          "description": "%config.logTail%"
+        },
+        "haven.details.revealEnvironment": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.revealEnv%"
+        },
+        "haven.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.statusBar%"
+        },
+        "haven.dockerEngines": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._][A-Za-z0-9._-]*$"
+          },
+          "scope": "machine",
+          "description": "%config.dockerEngines%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build:webview": "vite build --config webview/vite.config.ts",
+    "build:extension": "node esbuild.mjs",
+    "build": "npm run clean && npm run build:webview && npm run build:extension",
+    "watch:webview": "vite build --watch --config webview/vite.config.ts",
+    "watch:extension": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json && tsc -p webview/tsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "package": "npm run check && vsce package --no-dependencies",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:live": "node scripts/run-env.mjs HAVEN_LIVE=1 -- vitest run test/live.test.ts",
+    "test:live:compose": "node scripts/run-env.mjs HAVEN_LIVE_COMPOSE=1 -- vitest run test/live-compose.test.ts",
+    "test:e2e": "node scripts/run-env.mjs HAVEN_LIVE_E2E=1 -- vitest run test/live-e2e.test.ts",
+    "test:e2e:vscode": "node scripts/e2e-vscode.mjs",
+    "capture": "pwsh -File scripts/capture.ps1",
+    "images:optimize": "node scripts/optimize-images.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/vscode": "1.106.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "lucide-react": "1.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

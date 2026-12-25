@@ -1,0 +1,825 @@
+/* 사이드바 배치. 폭이 좁으므로(보통 250–400px) Haven Desktop의 왼쪽 내비게이션을
+   아이콘 탭 줄로, 표를 두 줄짜리 행으로 바꿨다. 넓게 펼치면 탭에 이름이 함께 보인다. */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  /* 폭에 따라 행 배치를 바꾼다(@container shell 참고). 사이드바 폭은 창이 아니라 이 요소로 잰다. */
+  container: shell / inline-size;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+@container shell (max-width: 300px) {
+  .wide-only {
+    display: none;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 4px 10px;
+  min-height: 36px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* ── 내비게이션 ─────────────────────────────────────────────────────── */
+
+.nav {
+  display: flex;
+  gap: 2px;
+  margin: 0 8px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 30px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nav-item.gap {
+  margin-left: 4px;
+}
+
+.nav-item.gap::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 7px;
+  bottom: 7px;
+  border-left: 1px solid var(--border);
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.nav-item[aria-selected='true'] {
+  background: var(--pressed);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.nav-label {
+  display: none;
+}
+
+.nav-count {
+  font-size: 0.8em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item[aria-selected='true'] .nav-count {
+  color: var(--primary);
+}
+
+/* 넓은 사이드바에서는 이름도 보인다. */
+@media (min-width: 560px) {
+  .nav-label {
+    display: inline;
+  }
+}
+
+/* 아주 좁으면 개수를 숨긴다(아이콘만). */
+@media (max-width: 280px) {
+  .nav-count {
+    display: none;
+  }
+}
+
+/* ── 화면 ─────────────────────────────────────────────────────────── */
+
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 8px 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.toolbar.wrap {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.toolbar.end {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.notice {
+  margin-bottom: 8px;
+}
+
+.bulk {
+  position: sticky;
+  top: -8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: var(--radius);
+  background: var(--pressed);
+  border: 1px solid var(--border-strong);
+}
+
+/* ── 목록 ─────────────────────────────────────────────────────────── */
+
+.list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.group + .group {
+  border-top: 1px solid var(--border);
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 2px;
+  min-height: 32px;
+  background: var(--hover);
+}
+
+.group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.group-toggle .muted {
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 4px 4px 10px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  outline-offset: -1px;
+}
+
+.list > .row:first-child,
+.group > .row:first-child {
+  border-top: 0;
+}
+
+.group-header + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row.selected {
+  background: var(--pressed);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.row-line.sub {
+  font-size: 0.9em;
+}
+
+.row-name {
+  font-weight: 500;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+/* 이름 줄: 자리가 모자라면 배지가 이름 아래로 내려가 이름이 먼저 보이게 한다. */
+.row-main > .row-line:first-child {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.row-main > .row-line:first-child > .row-name {
+  max-width: 100%;
+}
+
+/* 아랫줄: 크기·시간 같은 짧은 값은 줄바꿈하지 않고, 마지막 항목만 말줄임한다. */
+.row-line.sub > * {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.row-line.sub > .ellipsis {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* 행 동작은 올렸을 때·고를 때 또렷하게(늘 보이되 흐리게). */
+.row .row-actions .icon-btn {
+  opacity: 0.55;
+}
+
+.row:hover .row-actions .icon-btn,
+.row:focus-within .row-actions .icon-btn {
+  opacity: 1;
+}
+
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--info);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.small {
+  font-size: 0.88em;
+}
+
+.section-title {
+  margin: 14px 2px 6px;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.card-actions > .spacer {
+  min-width: 10em;
+}
+
+.engines li {
+  align-items: flex-start;
+}
+
+.engine-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.card.stack .btn {
+  justify-content: flex-start;
+}
+
+/* ── 설치 안내 ───────────────────────────────────────────────────── */
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 18px;
+  text-align: center;
+}
+
+.setup h2 {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.setup p {
+  margin: 0;
+}
+
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ── 활동 ─────────────────────────────────────────────────────────── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.chip[aria-checked='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.activity-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 10px;
+}
+
+.activity-item + .activity-item {
+  border-top: 1px solid var(--border);
+}
+
+.activity-item svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.activity-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.page-tabs {
+  margin-bottom: 8px;
+}
+
+.transfer-head {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.activity-item.transfer .row-actions .icon-btn {
+  opacity: 0.6;
+}
+
+.activity-item.transfer:hover .row-actions .icon-btn {
+  opacity: 1;
+}
+
+.transfer-items {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.transfer-items li + li {
+  margin-top: 4px;
+}
+
+.path {
+  overflow-wrap: anywhere;
+}
+
+.badge.count {
+  margin-left: 6px;
+  height: 16px;
+}
+
+/* ── 사용량 ───────────────────────────────────────────────────────── */
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.total svg {
+  color: var(--primary);
+}
+
+.usage-row {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 10px;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 34px 1fr 64px;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88em;
+}
+
+.card p {
+  margin: 6px 0 0;
+}
+
+.meter.wide {
+  grid-template-columns: 44px 1fr 72px;
+}
+
+.form-body.tight {
+  padding: 12px 14px;
+}
+
+.hint-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.hint-line svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notice.info {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.meter-label {
+  color: var(--text-muted);
+}
+
+.meter-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.meter-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+  transition: width 0.3s;
+}
+
+.meter-bar.mem > span {
+  background: var(--running);
+}
+
+/* ── 양식(겹쳐 뜨는 시트) ─────────────────────────────────────────── */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sheet {
+  width: 100%;
+  min-width: 0;
+  max-width: 520px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 4px;
+}
+
+.form-body[hidden] {
+  display: none;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field > label {
+  font-weight: 500;
+}
+
+.compose-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.compose-warnings {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--working);
+  background: var(--hover);
+}
+
+.compose-warnings li + li {
+  margin-top: 4px;
+}
+
+.compose-services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.compose-services li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+}
+
+.compose-services li + li {
+  border-top: 1px solid var(--border);
+}
+
+.compose-services .bind {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.compose-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.engine-pick {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.input-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 0.88em;
+}
+
+.field-error {
+  color: var(--error);
+  font-size: 0.88em;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.sheet .notice {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+/* ── 좁은 사이드바 ────────────────────────────────────────────────────
+   VS Code 목록처럼 행 동작과 선택 상자는 올렸을 때·포커스했을 때(또는 무언가 골랐을 때)만 보인다.
+   그래야 이름과 상태가 잘리지 않는다. 동작은 행 오른쪽 위에 겹쳐 띄운다. */
+@container shell (max-width: 420px) {
+  .row,
+  .group-header {
+    position: relative;
+  }
+
+  .row > .row-actions,
+  .group-header > .row-actions {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    padding: 0 4px 0 12px;
+    align-items: center;
+    /* 올림 색은 반투명일 수 있어 카드 색을 밑에 깐다. */
+    background:
+      linear-gradient(to right, transparent, var(--row-actions-bg) 12px),
+      linear-gradient(to right, transparent, var(--card) 12px);
+  }
+
+  .row {
+    --row-actions-bg: var(--hover);
+  }
+
+  .row.selected {
+    --row-actions-bg: var(--pressed);
+  }
+
+  .group-header {
+    --row-actions-bg: var(--hover);
+  }
+
+  .row:hover > .row-actions,
+  .row:focus-within > .row-actions,
+  .row > .row-actions:has([aria-expanded='true']),
+  .group-header:hover > .row-actions,
+  .group-header:focus-within > .row-actions,
+  .group-header > .row-actions:has([aria-expanded='true']) {
+    display: flex;
+  }
+
+  .row .row-actions .icon-btn {
+    opacity: 1;
+  }
+
+  /* 전송 기록도 같은 방식(펼친 경로 목록 위에 겹치지 않게 첫 줄 높이에만 띄운다). */
+  .activity-item.transfer {
+    position: relative;
+    --row-actions-bg: var(--hover);
+  }
+
+  .activity-item.transfer > .row-actions {
+    display: none;
+    position: absolute;
+    top: 4px;
+    right: 0;
+    height: 26px;
+    padding: 0 6px 0 12px;
+    align-items: center;
+    background:
+      linear-gradient(to right, transparent, var(--row-actions-bg) 12px),
+      linear-gradient(to right, transparent, var(--card) 12px);
+  }
+
+  .activity-item.transfer:hover,
+  .activity-item.transfer:focus-within {
+    background: var(--hover);
+  }
+
+  .activity-item.transfer:hover > .row-actions,
+  .activity-item.transfer:focus-within > .row-actions {
+    display: flex;
+  }
+
+  .activity-item.transfer .row-actions .icon-btn {
+    opacity: 1;
+  }
+
+  .list:not(.selecting) .row:not(:hover):not(:focus-within) > .check {
+    display: none;
+  }
+}

@@ -1,0 +1,147 @@
+/*
+ * 디자인 토큰. 세 층으로 둔다(유지할 경로를 하나로 모으려고).
+ *
+ * 1. Haven 기준 색(--haven-*): Haven Desktop style.rs의 DARK·LIGHT 표. 로고의 네 색에서 나왔다(남색 #0B1120,
+ *    하늘색 #38BDF8, 바다색 #0284C7, 청록 #2DD4BF). 편집기 테마의 밝기에 따라 하나를 고른다.
+ * 2. 의미 토큰(--bg, --primary, --running …): 기본은 VS Code 테마 변수를 따르고, 테마가 정의하지 않은 변수만
+ *    1층의 Haven 색으로 메운다. 화면 코드는 이 층만 쓴다.
+ * 3. `data-palette="haven"`(설정 haven.appearance.palette = haven)이면 2층을 1층 값으로 덮는다.
+ *    고대비 테마에서는 접근성을 위해 언제나 2층(테마 색)을 쓴다.
+ *
+ * 상태 색은 점·막대용(--running …)과 글자용(--running-text …)을 나눈다. 차트 색은 밝은 테마의 흰 바탕에서
+ * 글자로 쓰기에 대비가 모자랄 수 있어(노랑 약 3:1), 밝은 테마에서는 글자용을 어둡게 섞는다(4.5:1 이상).
+ */
+
+:root {
+  --radius: 6px;
+  --radius-sm: 4px;
+  --row-height: 32px;
+  --font: var(--vscode-font-family, 'Segoe UI', system-ui, sans-serif);
+  --font-size: var(--vscode-font-size, 13px);
+  /* 경로·ID 같은 기계용 문자열은 고정폭. 맑은 고딕은 `\`를 `₩`로 그린다. */
+  --mono: var(--vscode-editor-font-family, 'Cascadia Mono', Consolas, monospace);
+}
+
+/* ── 1층: Haven 기준 색 ──────────────────────────────────────────── */
+
+body {
+  /* Haven Dark (style.rs DARK). 어두운 테마·고대비의 메움 값. */
+  --haven-bg: #080c16;
+  --haven-sidebar: #0b1120;
+  --haven-card: #111827;
+  --haven-hover: #182236;
+  --haven-pressed: #1e293b;
+  --haven-border: #273449;
+  --haven-border-strong: #334155;
+  --haven-text: #f8fafc;
+  --haven-text-muted: #94a3b8;
+  --haven-primary: #38bdf8;
+  --haven-primary-hover: #7dd3fc;
+  --haven-primary-active: #0ea5e9;
+  --haven-on-primary: #0b1120;
+  --haven-running: #2dd4bf;
+  --haven-working: #fbbf24;
+  --haven-error: #f87171;
+  --haven-terminal-bg: #05080f;
+  --haven-terminal-fg: #e2e8f0;
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+  /* Haven Light (style.rs LIGHT). 밝은 테마의 상태 색은 흰 바탕과 4.5:1이 되도록 한 단계 짙다. */
+  --haven-bg: #f8fafc;
+  --haven-sidebar: #f1f5f9;
+  --haven-card: #ffffff;
+  --haven-hover: #e9eef5;
+  --haven-pressed: #e2e8f0;
+  --haven-border: #e2e8f0;
+  --haven-border-strong: #cbd5e1;
+  --haven-text: #0b1120;
+  --haven-text-muted: #526079;
+  --haven-primary: #0369a1;
+  --haven-primary-hover: #075985;
+  --haven-primary-active: #0c4a6e;
+  --haven-on-primary: #ffffff;
+  --haven-running: #0f766e;
+  --haven-working: #b45309;
+  --haven-error: #b91c1c;
+  --haven-terminal-bg: #0b1120;
+  --haven-terminal-fg: #e2e8f0;
+}
+
+/* ── 2층: 의미 토큰(기본: VS Code 테마를 따른다) ─────────────────── */
+
+body {
+  --bg: var(--vscode-sideBar-background, var(--vscode-editor-background, var(--haven-sidebar)));
+  --card: var(--vscode-editorWidget-background, var(--vscode-sideBar-background, var(--haven-card)));
+  --hover: var(--vscode-list-hoverBackground, var(--haven-hover));
+  /* 고른 항목. active(초점) 색은 전용 글자색과 짝이라, 늘 쓰는 글자색과 어울리는 inactive 쪽을 쓴다. */
+  --pressed: var(--vscode-list-inactiveSelectionBackground, var(--haven-pressed));
+  --border: var(--vscode-widget-border, var(--vscode-panel-border, var(--haven-border)));
+  --border-strong: var(--vscode-input-border, var(--vscode-contrastBorder, var(--haven-border-strong)));
+  --text: var(--vscode-foreground, var(--haven-text));
+  --text-muted: var(--vscode-descriptionForeground, var(--haven-text-muted));
+  --primary: var(--vscode-button-background, var(--haven-primary));
+  --primary-hover: var(--vscode-button-hoverBackground, var(--haven-primary-hover));
+  --primary-active: var(--vscode-button-background, var(--haven-primary-active));
+  --on-primary: var(--vscode-button-foreground, var(--haven-on-primary));
+  /* 상태 색: 테마마다 맞춘 차트 색(Haven의 뜻: 실행 = 초록·청록, 작업 중 = 노랑, 오류 = 빨강). */
+  --running: var(--vscode-charts-green, var(--haven-running));
+  --working: var(--vscode-charts-yellow, var(--haven-working));
+  --error: var(--vscode-errorForeground, var(--vscode-charts-red, var(--haven-error)));
+  --running-text: var(--running);
+  --working-text: var(--working);
+  --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+  --error-tint-hover: color-mix(in srgb, var(--error) 22%, transparent);
+  --info: var(--vscode-textLink-foreground, var(--haven-primary));
+  --focus: var(--vscode-focusBorder, var(--haven-primary));
+  --terminal-bg: var(--vscode-terminal-background, var(--vscode-panel-background, var(--haven-terminal-bg)));
+  --terminal-fg: var(--vscode-terminal-foreground, var(--vscode-foreground, var(--haven-terminal-fg)));
+  --terminal-red: var(--vscode-terminal-ansiRed, #f87171);
+  --terminal-dim: var(--vscode-terminal-ansiBrightBlack, #64748b);
+}
+
+/* 밝은 테마의 글자용 상태 색: 차트 색을 어둡게 섞어 흰 바탕과 대비를 맞춘다. */
+body.vscode-light {
+  --running-text: color-mix(in srgb, var(--running) 75%, black);
+  --working-text: color-mix(in srgb, var(--working) 70%, black);
+}
+
+/* 편집기 영역(상세 패널)은 바탕이 편집기 색이어야 탭과 어울린다. */
+body[data-haven-surface='detail'] {
+  --bg: var(--vscode-editor-background, var(--haven-bg));
+  --card: var(--vscode-sideBar-background, var(--vscode-editorWidget-background, var(--haven-card)));
+}
+
+/* ── 3층: Haven 색(설정으로 고른 경우, 고대비 제외) ───────────────── */
+
+body[data-palette='haven']:not(.vscode-high-contrast):not(.vscode-high-contrast-light) {
+  --bg: var(--haven-sidebar);
+  --card: var(--haven-card);
+  --hover: var(--haven-hover);
+  --pressed: var(--haven-pressed);
+  --border: var(--haven-border);
+  --border-strong: var(--haven-border-strong);
+  --text: var(--haven-text);
+  --text-muted: var(--haven-text-muted);
+  --primary: var(--haven-primary);
+  --primary-hover: var(--haven-primary-hover);
+  --primary-active: var(--haven-primary-active);
+  --on-primary: var(--haven-on-primary);
+  --running: var(--haven-running);
+  --working: var(--haven-working);
+  --error: var(--haven-error);
+  --running-text: var(--haven-running);
+  --working-text: var(--haven-working);
+  --info: var(--haven-primary);
+  --focus: var(--haven-primary);
+  /* 로그는 Haven Desktop처럼 밝은 테마에서도 어두운 터미널 바탕. */
+  --terminal-bg: var(--haven-terminal-bg);
+  --terminal-fg: var(--haven-terminal-fg);
+  --terminal-red: #fca5a5;
+  --terminal-dim: #64748b;
+}
+
+body[data-palette='haven'][data-haven-surface='detail']:not(.vscode-high-contrast):not(.vscode-high-contrast-light) {
+  --bg: var(--haven-bg);
+}

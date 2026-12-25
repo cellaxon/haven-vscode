@@ -1,0 +1,39 @@
+# Demo project used for the guide screenshots (HAVEN_DEMO=1). Not a real service.
+name: shop
+
+services:
+  api:
+    build: .
+    image: shop/api:1.4.2
+    ports: ["8443:443"]
+    volumes:
+      - ./config:/app/config:ro
+      - uploads:/app/uploads
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-example}@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  worker:
+    image: shop/api:1.4.2
+    command: /app/worker
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-example}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+  adminer:
+    image: adminer:4
+    ports: ["8081:8080"]
+    profiles: [tools]
+
+volumes:
+  pg-data:
+  uploads:
