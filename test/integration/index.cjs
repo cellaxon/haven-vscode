@@ -35,7 +35,8 @@ exports.run = async function run() {
 
   let detail = 'skipped'
   if (connection.status === 'ready') {
-    await waitFor(() => api.containerCount() >= 0, 10_000, 'containers')
+    // 개수로는 '0개'와 '아직 읽지 않음'을 가를 수 없어, 첫 목록 조회가 끝났는지를 기다린다.
+    await waitFor(() => api.containersLoaded(), 30_000, 'first container list')
     if (api.containerCount() > 0) {
       await vscode.commands.executeCommand('haven.show.usage')
       await vscode.commands.executeCommand('haven.show.containers')

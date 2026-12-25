@@ -43,6 +43,8 @@ function loadActivity(context: vscode.ExtensionContext): ActivityEntry[] {
 /** 다른 확장·통합 시험이 상태를 볼 수 있는 읽기 전용 API. */
 export interface HavenApi {
   connection(): Connection
+  /** 컨테이너 목록을 한 번이라도 읽었는가("0개"와 "아직 모름"을 가른다) */
+  containersLoaded(): boolean
   containerCount(): number
   containerIds(): string[]
   sidebarReady(): boolean
@@ -311,6 +313,7 @@ export function activate(context: vscode.ExtensionContext): HavenApi {
   })
   return {
     connection: () => store.connection,
+    containersLoaded: () => store.loaded.containers,
     containerCount: () => store.containers.length,
     containerIds: () => store.containers.map((c) => c.id),
     sidebarReady: () => sidebar.isReady,
