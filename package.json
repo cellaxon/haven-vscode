@@ -2,7 +2,7 @@
   "name": "haven-vscode",
   "displayName": "Haven for VS Code",
   "description": "%extension.description%",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "publisher": "cellaxon",
   "license": "MIT",

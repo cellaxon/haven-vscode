@@ -9,6 +9,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { downloadName, downloadNameError } from './local-files'
 import { maskPersonal, maskSummary, personalFromEnv } from './diag'
 import { canRetry, type TransferLog } from './transfers'
 import { checkUpdate, fetchHttp, type Http, type TokenCache } from './registry'
@@ -760,7 +761,15 @@ export class Actions {
     })
     const folder = picked?.[0]
     if (!folder) return
-    const items = paths.map((p) => ({ from: p, to: join(folder.fsPath, basename(p.replace(/\/+$/, ''))) }))
+    const items: { from: string; to: string }[] = []
+    for (const p of paths) {
+      const file = downloadName(p)
+      if (!file) {
+        void vscode.window.showErrorMessage(downloadNameError(p))
+        return
+      }
+      items.push({ from: p, to: join(folder.fsPath, file) })
+    }
     await this.transfer('files', 'down', name, items, id)
   }
 
@@ -850,7 +859,7 @@ export class Actions {
     }
   }
 
-  /** wslc 설정 파일을 편집기에서 연다(7단계에서 화면으로 편집한다). */
+  /** wslc 설정 파일을 편집기에서 연다. */
   async openSettingsFile(): Promise<void> {
     const file = this.store.info?.settingsFile
     if (!file) return

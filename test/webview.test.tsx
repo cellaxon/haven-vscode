@@ -448,11 +448,12 @@ describe('Sidebar webview UI & protocol contract', () => {
       project: 'shop',
       file: 'C:\\Projects\\shop\\compose.yaml',
       services: [
-        { service: 'db', image: 'postgres:16-alpine', container: 'shop-db-1', ports: ['5432:5432'], binds: ['C:\\Projects\\shop\\data:/var/lib/postgresql/data'], notes: [], build: true, profiles: [], dependsOn: [] },
+        { service: 'db', image: 'postgres:16-alpine', container: 'shop-db-1', ports: ['5432:5432'], binds: ['C:\\Projects\\shop\\data:/var/lib/postgresql/data'], dockerBinds: ['/srv/data'], notes: [], build: true, profiles: [], dependsOn: [] },
       ],
       networks: [{ name: 'shop_default', external: false }],
       volumes: [{ name: 'shop_data', external: false }],
       warnings: ['Ignored unsupported key: deploy'],
+      docker: { warnings: ['Applied: read_only', 'Applied: secrets'], widening: ['Service db: privileged: true'] },
       profiles: { dev: ['tools'] },
       activeProfiles: [],
     }
@@ -462,6 +463,43 @@ describe('Sidebar webview UI & protocol contract', () => {
     expect(requests()).toContainEqual({ type: 'compose', action: 'replan', profiles: ['dev'], rebuild: false, engine: '' })
     await click(findButtonByText('Bring up'))
     expect(requests()).toContainEqual({ type: 'compose', action: 'up', profiles: [], rebuild: false, engine: '' })
+    expect(container.querySelector('.compose-widening')).toBeNull()
+    expect(container.textContent).not.toContain('Applied: read_only')
+  })
+
+  it('shows what Docker Compose applies, not what wslc ignores, when an engine is chosen', async () => {
+    const plan: ComposePlanView = {
+      project: 'shop',
+      file: 'C:\\Projects\\shop\\compose.yaml',
+      services: [{ service: 'db', image: 'x', container: 'shop-db-1', ports: [], binds: ['C:\\Users\\me\\keys'], dockerBinds: ['~/keys'], notes: [], build: false, profiles: [], dependsOn: [] }],
+      networks: [],
+      volumes: [],
+      warnings: ['Ignored: read_only'],
+      docker: { warnings: ['Applied: read_only'], widening: ['Service db: privileged: true', 'include: extra.yaml'] },
+      profiles: {},
+      activeProfiles: [],
+    }
+    const { ComposeSheet } = await import('../webview/src/sidebar/ComposeSheet')
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    try {
+      await act(async () => root.render(<ComposeSheet engine="Ubuntu-24.04" compose={{ plan, running: false }} onClose={() => undefined} />))
+      const alert = host.querySelector('.compose-widening[role="alert"]')
+      expect(alert?.textContent).toContain('privileged: true')
+      expect(alert?.textContent).toContain('include: extra.yaml')
+      expect(host.textContent).toContain('Applied: read_only')
+      expect(host.textContent).not.toContain('Ignored: read_only')
+      expect(host.querySelector('.bind')?.textContent).toContain('~/keys')
+      // 눈에 띄게: 서비스 목록보다 앞에 나온다.
+      expect(alert!.compareDocumentPosition(host.querySelector('.compose-services')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      await act(async () => root.render(<ComposeSheet engine="" compose={{ plan, running: false }} onClose={() => undefined} />))
+      expect(host.querySelector('.compose-widening')).toBeNull()
+      expect(host.textContent).toContain('Ignored: read_only')
+    } finally {
+      await act(async () => root.unmount())
+      host.remove()
+    }
   })
 })
 

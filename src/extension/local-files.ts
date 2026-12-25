@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join, parse, sep } from 'node:path'
 import type { ClashRow, FileEntry, PathCrumb } from '../shared/model'
+import { fill, tr } from '../shared/i18n'
 import { parentContainerPath } from '../shared/paths'
 
 /** 빈 경로는 "내 PC"(드라이브 목록)다. */
@@ -107,6 +108,19 @@ export function findClashes(sources: readonly CopySource[], target: readonly Fil
     })
   }
   return rows
+}
+
+/**
+ * 컨테이너 파일을 Windows 폴더로 받을 때 쓸 이름. Linux에서는 이름에 `\`와 `:`를 쓸 수 있지만 Windows에서는 폴더
+ * 구분자(`..\..\x`)와 드라이브·대체 스트림 표시라, 고른 폴더 밖에 쓸 수 있으므로 받지 않는다(undefined).
+ */
+export function downloadName(containerPath: string): string | undefined {
+  const name = containerPath.split('/').filter(Boolean).pop() ?? ''
+  return !name || name === '.' || name === '..' || /[\\:]/.test(name) ? undefined : name
+}
+
+export function downloadNameError(containerPath: string): string {
+  return fill(tr('Windows에서 쓸 수 없는 이름이라 받지 않습니다(\\ 또는 :): {p}', "Not copied: this name can't be used on Windows (\\ or :): {p}"), { p: containerPath })
 }
 
 export function baseName(path: string): string {

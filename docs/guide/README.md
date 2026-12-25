@@ -9,7 +9,7 @@ transfers and activity history all work the way they do in Haven Desktop, right 
 ![Container list and details](images/containers-en-dark-2026.png)
 
 > The screenshots in this guide use fictional sample data (demo mode). You'll see your own containers.
-> This extension is unofficial: it is not made, affiliated with or endorsed by Microsoft.
+> This extension is unofficial: it is not made, affiliated with or endorsed by Microsoft or Docker.
 
 ## Contents
 
@@ -125,8 +125,13 @@ completion conditions and builds images from `build:`.
 ![Compose up](images/compose-en-dark-2026.png)
 
 - Right-click a `compose.yaml` in the Explorer, or use **Compose** on the Containers page.
-- Before anything runs you see every service in start order, the Windows folders it will open to containers,
-  profiles you can turn on, and warnings for keys that aren't supported.
+- Before anything runs you see the services in the file in start order, the Windows folders it will open to
+  containers, profiles you can turn on, and warnings for keys that aren't supported.
+- If you choose a Docker Engine under **Create in**, that distribution's `docker compose` reads the file itself, so
+  keys the preview doesn't show also apply. Haven lists them, with the settings that widen privileges or access
+  (`privileged`, `include`, `cap_add`, `devices`, `pid: host`, `network_mode: host` and similar) at the top. Services
+  and folders that come from included or extended files aren't in the preview, so open those files yourself before
+  bringing up a project you didn't write.
 - To take it down again: group header `…` → **Bring down Compose project**.
 
 ## Images

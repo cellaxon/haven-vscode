@@ -383,6 +383,59 @@ describe('compose steps', () => {
     expect(restart.map((s) => s.args.join(' '))).toEqual(['restart p-db-1', 'restart p-web-1'])
   })
 
+  it('says Docker Compose applies the keys the preview leaves out', () => {
+    const p = plan('secrets:\n  s:\n    file: ./s\nconfigs: {}\nservices:\n  a:\n    image: x\n    read_only: true\n    pull_policy: daily\n    restart: unless-stopped\n    security_opt: [no-new-privileges:true]\n    build:\n      context: .\n      cache_from: [y]\n')
+    for (const key of ['secrets', 'configs', 'read_only', 'daily', 'cache_from', 'security_opt']) {
+      expect(p.warnings.filter((w) => w.includes(key) && w.includes('is ignored')), key).toHaveLength(1)
+      expect(p.docker.warnings.filter((w) => w.includes(key) && w.includes('Docker Compose applies it')), key).toHaveLength(1)
+    }
+    expect(p.docker.warnings.some((w) => w.includes('ignored'))).toBe(false)
+    // wslc 버전 때문에 바꿔 쓰는 재시작 정책은 Docker Compose에는 해당하지 않는다.
+    expect(p.warnings.some((w) => w.includes('unless-stopped'))).toBe(true)
+    expect(p.docker.warnings.some((w) => w.includes('unless-stopped'))).toBe(false)
+    expect(p.docker.widening).toEqual([])
+  })
+
+  it('names the settings that widen privileges or access under Docker Engine', () => {
+    const p = plan(
+      'include:\n  - extra.yaml\n  - path: [b.yaml, c.yaml]\nvolumes:\n  root:\n    driver_opts: { type: none, o: bind, device: /srv }\nservices:\n  a:\n    image: x\n    privileged: true\n    cap_add: [SYS_ADMIN, NET_ADMIN]\n    devices: ["/dev/kvm:/dev/kvm"]\n    pid: host\n    ipc: host\n    network_mode: host\n    security_opt: [seccomp:unconfined]\n    extends: { file: base.yaml, service: base }\n    volumes: [/etc:/host, "~/keys:/keys", ./data:/data]\n    deploy:\n      resources:\n        reservations:\n          devices: [{ capabilities: [gpu] }]\n    build:\n      context: .\n      network: host\n  b:\n    image: x\n    network_mode: service:a\n    privileged: false\n    ipc: private\n    cap_add: []\n',
+    )
+    const text = p.docker.widening.join('\n')
+    expect(text).toContain('include: extra.yaml, b.yaml, c.yaml')
+    expect(text).toContain('Volume root: driver_opts.device: /srv')
+    for (const s of ['privileged: true', 'cap_add: SYS_ADMIN, NET_ADMIN', 'devices: /dev/kvm:/dev/kvm', 'pid: host', 'ipc: host', 'network_mode: host', 'security_opt: seccomp:unconfined', 'extends', 'deploy.resources.reservations.devices', 'build.network: host', "opens the distribution's /etc to the container", "opens the distribution's ~/keys to the container"]) {
+      expect(p.docker.widening, s).toContain(`Service a: ${s}`)
+    }
+    expect(p.docker.widening.filter((w) => w.startsWith('Service b:'))).toEqual(['Service b: network_mode: service:a'])
+    // 넓히는 설정은 위에 따로 보이므로 보통 알림에는 겹쳐 적지 않는다.
+    expect(p.docker.warnings.some((w) => w.includes("Service a: 'privileged'"))).toBe(false)
+    // 배포판의 경로는 Windows 폴더로 바꾸지 않고 적힌 그대로 보인다.
+    expect(p.services.find((s) => s.service === 'a')?.dockerBinds).toEqual(['/etc', '~/keys', String.raw`F:\work\shop\data`])
+  })
+
+  it('writes the Docker Compose notices in Korean too', () => {
+    try {
+      setLocale('ko')
+      const p = plan('include: x.yaml\nservices:\n  a:\n    image: x\n    read_only: true\n    privileged: true\n')
+      expect(p.warnings.some((w) => w.includes("'read_only'는 지원하지 않아 무시합니다"))).toBe(true)
+      expect(p.docker.warnings).toEqual(["서비스 a의 'read_only'는 이 미리보기에는 나오지 않지만 Docker Compose가 적용합니다."])
+      expect(p.docker.widening).toEqual(['include: x.yaml (이 파일의 서비스와 폴더는 이 미리보기에 나오지 않지만 Docker Compose가 적용합니다)', '서비스 a: privileged: true'])
+    } finally {
+      setLocale('en')
+    }
+  })
+
+  it('warns that .env profiles stay on under Docker Compose when all are turned off', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'haven-compose-'))
+    writeFileSync(join(dir, '.env'), 'COMPOSE_PROFILES=tools\n')
+    writeFileSync(join(dir, 'compose.yaml'), 'services:\n  a:\n    image: x\n  t:\n    image: x\n    profiles: [tools]\n  o:\n    image: x\n    profiles: [ops]\n')
+    const widening = (profiles?: string[]) => loadCompose(join(dir, 'compose.yaml'), {}, profiles).docker.widening
+    expect(widening()).toEqual([])
+    expect(widening(['ops'])).toEqual([])
+    expect(widening([])).toHaveLength(1)
+    expect(widening([])[0]).toContain('tools')
+  })
+
   it('computes wait timeouts, exit codes and wait checks', () => {
     expect(waitTimeoutSecs([])).toBe(300)
     expect(waitTimeoutSecs(['--health-interval', '1m', '--health-timeout', '10s', '--health-retries', '5', '--health-start-period', '2m'])).toBe(120 + 70 * 6 + 30)

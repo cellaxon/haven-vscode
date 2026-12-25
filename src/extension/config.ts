@@ -1,5 +1,4 @@
-// `haven.*` 설정 읽기. 기본값은 package.json의 contributes.configuration과 같아야 한다
-// (test/manifest.test.ts가 확인한다).
+// `haven.*` 설정 읽기. 기본값은 package.json의 contributes.configuration과 같아야 한다.
 
 import * as vscode from 'vscode'
 import { resolveLocale, type Locale } from '../shared/i18n'

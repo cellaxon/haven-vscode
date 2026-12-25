@@ -9,7 +9,7 @@ The interface is in English and Korean. It follows the VS Code display language;
 **[Product page and help](https://cellaxon.com/products/haven-vscode/)** ·
 [제품 소개와 도움말(한국어)](https://cellaxon.com/ko/products/haven-vscode/)
 
-> **Unofficial.** Not made, affiliated with or endorsed by Microsoft.
+> **Unofficial.** Not made, affiliated with or endorsed by Microsoft or Docker.
 
 ## Requirements
 
@@ -37,9 +37,12 @@ Most actions are also in the Command Palette under **Haven:**.
 - **Compose**: `wslc` has no Compose, so Haven reads the Compose file and runs the equivalent `network create`,
   `volume create` and `run` commands (with Docker Compose labels), waits for `depends_on` health and completion
   conditions, builds images from `build:`, and lets you bring the project down again. Right-click a
-  `compose.yaml` in the Explorer, or use **Compose** on the Containers page. Before anything runs you see every
-  service, the Windows folders it will open to containers, profiles you can turn on, and warnings for keys
-  that aren't supported.
+  `compose.yaml` in the Explorer, or use **Compose** on the Containers page. Before anything runs you see the
+  services in the file, the Windows folders it will open to containers, profiles you can turn on, and warnings
+  for keys that aren't supported. With a Docker Engine, that distribution's `docker compose` reads the file itself
+  and also applies keys the preview doesn't show. Haven lists those, and puts the settings that widen
+  privileges or access, such as `privileged` and `include`, first. Services and folders that come from included
+  files aren't in the preview.
 - **Container details** in an editor tab: state, health check with its recent results, command, ports
   (open in the browser or copy), mounts, networks, environment (values hidden unless you opt in) and labels.
   - **Logs**: follow, choose how many lines, filter, timestamps, wrap, copy and save.
@@ -119,4 +122,5 @@ Haven for VS Code is released under the MIT License. The components it includes 
 in `THIRD-PARTY-NOTICES.md`.
 
 Microsoft, Windows and WSL are trademarks of the Microsoft group of companies. Visual Studio Code is a trademark of
-Microsoft. Haven for VS Code is not made, endorsed or supported by Microsoft.
+Microsoft. Docker and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States
+and/or other countries. Haven for VS Code is not made, affiliated with, endorsed or supported by Microsoft or Docker, Inc.

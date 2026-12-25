@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { containerCrumbs, containerParent, findClashes, listLocal, localCrumbs, localParent, THIS_PC } from '../src/extension/local-files'
+import { containerCrumbs, containerParent, downloadName, findClashes, listLocal, localCrumbs, localParent, THIS_PC } from '../src/extension/local-files'
 import { parseRequest } from '../src/shared/protocol'
 import type { FileEntry } from '../src/shared/model'
 
@@ -13,6 +13,16 @@ describe('findClashes on Windows folders', () => {
     const rows = findClashes([{ path: '/x/README', name: 'README', isDir: false }], [entry('readme', false)], true)
     expect(rows).toHaveLength(1)
     expect(findClashes([{ path: '/x/README', name: 'README', isDir: false }], [entry('readme', false)])).toHaveLength(0)
+  })
+})
+
+describe('downloadName', () => {
+  it('refuses container names that Windows would read as another folder, drive or stream', () => {
+    expect(downloadName('/x/app.log')).toBe('app.log')
+    expect(downloadName('/x/dir/')).toBe('dir')
+    for (const path of ['/x/..\\..\\Startup\\a.bat', '/x/a\\b', '/x/\\', '/x/C:a', '/x/a.txt:stream', '/x/..', '/x/.', '/']) {
+      expect(downloadName(path), path).toBeUndefined()
+    }
   })
 })
 

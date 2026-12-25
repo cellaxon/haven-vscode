@@ -40,6 +40,7 @@ export function planView(plan: ComposePlan): ComposePlanView {
       container: s.container,
       ports: s.ports,
       binds: s.binds,
+      dockerBinds: s.dockerBinds,
       notes: s.notes,
       build: !!s.build,
       profiles: s.profiles,
@@ -48,6 +49,7 @@ export function planView(plan: ComposePlan): ComposePlanView {
     networks: plan.networks.map((n) => ({ name: n.name, external: n.external })),
     volumes: plan.volumes.map((v) => ({ name: v.name, external: v.external })),
     warnings: plan.warnings,
+    docker: plan.docker,
     profiles: plan.profiles,
     activeProfiles: plan.activeProfiles,
   }

@@ -4,7 +4,7 @@
 import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join, win32 } from 'node:path'
-import { baseName, containerCrumbs, containerParent, findClashes, listLocal, localCrumbs, localParent, THIS_PC, type CopySource } from '../local-files'
+import { baseName, containerCrumbs, containerParent, downloadName, downloadNameError, findClashes, listLocal, localCrumbs, localParent, THIS_PC, type CopySource } from '../local-files'
 import * as vscode from 'vscode'
 import { fill, tr } from '../../shared/i18n'
 import type { ClashRow, FileEntry, LogLine } from '../../shared/model'
@@ -304,7 +304,8 @@ class DetailPanel {
         const parentOk = fromDir !== undefined && (direction === 'up' ? DetailPanel.same(win32.dirname(s.path), fromDir) : parentContainerPath(s.path) === fromDir)
         if (!parentOk) return done()
       }
-      const name = direction === 'up' ? win32.basename(s.path) : (s.path.split('/').filter(Boolean).pop() ?? '')
+      const name = direction === 'up' ? win32.basename(s.path) : downloadName(s.path)
+      if (direction === 'down' && !name) void vscode.window.showErrorMessage(downloadNameError(s.path))
       if (!name || name === '.' || name === '..') return done()
       sources.push({ ...s, name })
     }
@@ -387,7 +388,11 @@ class DetailPanel {
   private async openFile(path: string): Promise<void> {
     // `/x/..` 같은 경로는 폴더(그 위 폴더 전체)를 받게 된다. 파일 경로만.
     if (normalizeContainerPath(path) !== path || path === '/') return
-    const name = path.split('/').pop() || 'file'
+    const name = downloadName(path)
+    if (!name) {
+      void vscode.window.showErrorMessage(downloadNameError(path))
+      return
+    }
     const base = join(tmpdir(), 'haven-vscode')
     await mkdir(base, { recursive: true })
     const dir = await mkdtemp(join(base, `${this.name.replace(/[^\w.-]/g, '_')}-`))

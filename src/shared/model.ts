@@ -321,6 +321,8 @@ export interface ComposePlanView {
     container: string
     ports: string[]
     binds: string[]
+    /** Docker Engine에서 올릴 때의 바인드 원본(배포판 경로는 적힌 그대로) */
+    dockerBinds: string[]
     notes: string[]
     build: boolean
     profiles: string[]
@@ -328,7 +330,10 @@ export interface ComposePlanView {
   }[]
   networks: { name: string; external: boolean }[]
   volumes: { name: string; external: boolean }[]
+  /** wslc로 올릴 때 알릴 것 */
   warnings: string[]
+  /** Docker Engine으로 올릴 때 알릴 것. `widening`은 권한이나 접근 범위를 넓히는 설정 */
+  docker: { warnings: string[]; widening: string[] }
   profiles: Record<string, string[]>
   activeProfiles: string[]
 }

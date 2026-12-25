@@ -57,6 +57,8 @@ export interface ServicePlan {
   networks: string[]
   /** Windows 쪽 바인드 원본(남이 준 파일이면 어떤 폴더가 열리는지 보여 준다) */
   binds: string[]
+  /** Docker Engine에서 올릴 때의 바인드 원본. `/…`와 `~…`는 배포판의 경로라 적힌 그대로 둔다. */
+  dockerBinds: string[]
   notes: string[]
   build?: BuildForm & { pull?: boolean }
   alwaysBuild: boolean
@@ -69,10 +71,19 @@ export interface ComposePlan {
   volumes: VolumePlan[]
   /** 시작 순서(`depends_on`을 따른 것) */
   services: ServicePlan[]
+  /** wslc로 올릴 때 알릴 것(이 확장이 직접 실행하므로 모르는 키는 빠진다) */
   warnings: string[]
+  /** Docker Engine으로 올릴 때 알릴 것(`docker compose`가 파일을 직접 읽으므로 모르는 키도 적용된다) */
+  docker: DockerNotices
   /** 파일에 있는 프로필 → 그 프로필의 서비스들 */
   profiles: Record<string, string[]>
   activeProfiles: string[]
+}
+
+export interface DockerNotices {
+  warnings: string[]
+  /** 컨테이너의 권한이나 접근 범위를 넓히는 설정(`서비스 web: privileged: true`) */
+  widening: string[]
 }
 
 export class ComposeError extends Error {}
@@ -339,6 +350,7 @@ interface Ctx {
   networkNames: Map<string, string>
   vars: Record<string, string>
   warnings: string[]
+  docker: DockerNotices
   available: Set<string>
   allRestartPolicies: boolean
 }
@@ -349,12 +361,69 @@ export interface ComposeSupport {
   allRestartPolicies?: boolean
 }
 
-function warn(ctx: Ctx, message: string): void {
-  if (!ctx.warnings.includes(message)) ctx.warnings.push(message)
+function addOnce(list: string[], message: string): void {
+  if (!list.includes(message)) list.push(message)
 }
 
-function bindSource(ctx: Ctx, service: string, raw: string, binds: string[]): string {
+/** wslc로 올릴 때의 경고와 Docker Engine으로 올릴 때의 알림. Docker에서 사실이 아닌 경고는 `docker`를 비운다. */
+function warn(ctx: Ctx, message: string, docker?: string): void {
+  addOnce(ctx.warnings, message)
+  if (docker) addOnce(ctx.docker.warnings, docker)
+}
+
+/** 미리 보기가 읽지 않지만 `docker compose`는 적용하는 키. */
+function appliedByDocker(what: { ko: string; en: string }): string {
+  return tr(`${what.ko}는 이 미리보기에는 나오지 않지만 Docker Compose가 적용합니다.`, `${what.en} isn't shown in this preview, but Docker Compose applies it.`)
+}
+
+function widen(ctx: Ctx, service: string, setting: string): void {
+  addOnce(ctx.docker.widening, tr(`서비스 ${service}: ${setting}`, `Service ${service}: ${setting}`))
+}
+
+/** 값이 무엇이든 권한이나 접근 범위를 넓히는 서비스 키. */
+const WIDENING_KEYS = new Set(['cap_add', 'devices', 'device_cgroup_rules', 'gpus', 'volumes_from', 'extends', 'provider', 'use_api_socket', 'post_start', 'pre_stop', 'credential_spec'])
+/** 호스트나 다른 컨테이너의 것을 함께 쓸 때만 넓히는 키. */
+const NAMESPACE_KEYS = new Set(['network_mode', 'pid', 'ipc', 'uts', 'cgroup', 'userns_mode'])
+
+/** 서비스나 build의 키 하나가 권한이나 접근 범위를 넓히면 화면에 보일 글, 아니면 undefined. */
+function wideningSetting(key: string, value: Value): string | undefined {
+  const text = stringList(value).join(', ').slice(0, 200)
+  const shown = text ? `${key}: ${text}` : key
+  if (value === null || value === undefined || value === false || text === 'false') return undefined
+  if (Array.isArray(value) && value.length === 0) return undefined
+  if (key === 'privileged' || WIDENING_KEYS.has(key)) return shown
+  if (NAMESPACE_KEYS.has(key)) return text === 'host' || /^(container|service):/.test(text) ? shown : undefined
+  if (key === 'security_opt') return stringList(value).some((o) => !o.startsWith('no-new-privileges')) ? shown : undefined
+  if (key === 'deploy') {
+    const resources = isMap(value) ? value.resources : undefined
+    const reservations = isMap(resources) ? resources.reservations : undefined
+    return isMap(reservations) && reservations.devices ? 'deploy.resources.reservations.devices' : undefined
+  }
+  return undefined
+}
+
+function wideningBuildSetting(key: string, value: Value): string | undefined {
+  if (value === null || value === undefined || value === false || asStr(value) === 'false') return undefined
+  if (key === 'network') return asStr(value) === 'host' ? 'build.network: host' : undefined
+  if (!['privileged', 'entitlements', 'ssh', 'secrets'].includes(key)) return undefined
+  const text = stringList(value).join(', ').slice(0, 200)
+  return text ? `build.${key}: ${text}` : `build.${key}`
+}
+
+function bindSource(ctx: Ctx, service: string, raw: string, binds: string[], dockerBinds: string[]): string {
   const resolved = resolveHostPath(ctx.dir, raw)
+  const inDistribution = raw.startsWith('/') || raw.startsWith('~')
+  dockerBinds.push(inDistribution ? raw : resolved)
+  if (inDistribution) widen(ctx, service, tr(`배포판의 ${raw}을(를) 컨테이너에 엽니다`, `opens the distribution's ${raw} to the container`))
+  else if (isDrivePath(raw)) {
+    addOnce(
+      ctx.docker.warnings,
+      tr(
+        `서비스 ${service}: 배포판의 Docker Compose는 Windows 경로 ${raw}을(를) 그 폴더로 읽지 못합니다. 상대 경로나 /mnt/… 경로로 적어 주세요.`,
+        `Service ${service}: Docker Compose in a distribution doesn't read the Windows path ${raw} as that folder. Use a relative path or a /mnt/… path.`,
+      ),
+    )
+  }
   if (raw.startsWith('/')) {
     warn(ctx, tr(`서비스 ${service}의 바인드 원본 ${raw}은(는) Linux 경로라 Windows에 없을 수 있습니다.`, `Service ${service}: bind source ${raw} is a Linux path and may not exist on Windows.`))
   }
@@ -371,7 +440,8 @@ export function loadCompose(file: string, env: Record<string, string>, profiles?
     throw new ComposeError(tr(`Compose 파일을 읽지 못했습니다: ${(error as Error).message}`, `Couldn't read the Compose file: ${(error as Error).message}`))
   }
   const dir = win32.dirname(file)
-  const vars = { ...readDotenv(win32.join(dir, '.env')), ...env }
+  const dotenv = readDotenv(win32.join(dir, '.env'))
+  const vars = { ...dotenv, ...env }
   // `COMPOSE_PROFILES`(환경 또는 .env)에 적힌 프로필은 처음부터 켠다.
   const active =
     profiles ??
@@ -379,7 +449,18 @@ export function loadCompose(file: string, env: Record<string, string>, profiles?
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
-  return parseCompose(text, file, dir, vars, active, support)
+  const plan = parseCompose(text, file, dir, vars, active, support)
+  // `docker compose`는 --profile이 하나도 없으면 .env의 COMPOSE_PROFILES를 켠다. 화면에서 모두 꺼도 올라간다.
+  const fromDotenv = (dotenv.COMPOSE_PROFILES ?? '').trim()
+  if (plan.activeProfiles.length === 0 && fromDotenv) {
+    plan.docker.widening.push(
+      tr(
+        `.env의 COMPOSE_PROFILES: ${fromDotenv} (여기서 모두 꺼도 이 프로필의 서비스가 함께 올라갑니다)`,
+        `COMPOSE_PROFILES in .env: ${fromDotenv} (services in these profiles are brought up even if you turn them all off here)`,
+      ),
+    )
+  }
+  return plan
 }
 
 function dependencyNames(def: Mapping): [string, boolean][] {
@@ -410,15 +491,32 @@ export function parseCompose(
   if (!isMap(root)) throw new ComposeError(tr('Compose 파일의 맨 위가 맵이 아닙니다.', "The top of the Compose file isn't a map."))
 
   const warnings: string[] = []
+  const docker: DockerNotices = { warnings: [], widening: [] }
+  const both = (message: string) => {
+    warnings.push(message)
+    docker.warnings.push(message)
+  }
   const missingNames = [...new Set(missing)].sort()
   if (missingNames.length > 0) {
-    warnings.push(tr(`값이 없는 변수를 빈 글자로 바꿨습니다: ${missingNames.join(', ')}`, `These variables had no value and became empty: ${missingNames.join(', ')}`))
+    both(tr(`값이 없는 변수를 빈 글자로 바꿨습니다: ${missingNames.join(', ')}`, `These variables had no value and became empty: ${missingNames.join(', ')}`))
   }
   const rawProject = asStr(root.name) ?? (win32.basename(dir) || 'project')
   const project = normalizeProjectName(rawProject)
   if (!project) throw new ComposeError(tr(`프로젝트 이름으로 쓸 수 없습니다: ${rawProject}`, `Can't use this as a project name: ${rawProject}`))
   for (const key of ['secrets', 'configs', 'include']) {
-    if (root[key] !== undefined) warnings.push(tr(`최상위 '${key}'는 지원하지 않아 무시합니다.`, `Top-level '${key}' isn't supported and is ignored.`))
+    if (root[key] === undefined) continue
+    warnings.push(tr(`최상위 '${key}'는 지원하지 않아 무시합니다.`, `Top-level '${key}' isn't supported and is ignored.`))
+    if (key !== 'include') docker.warnings.push(appliedByDocker({ ko: `최상위 '${key}'`, en: `Top-level '${key}'` }))
+    else {
+      const items = Array.isArray(root.include) ? root.include : [root.include]
+      const files = items.flatMap((i) => stringList(isMap(i) ? i.path : i)).join(', ')
+      docker.widening.push(
+        tr(
+          `include: ${files} (이 파일의 서비스와 폴더는 이 미리보기에 나오지 않지만 Docker Compose가 적용합니다)`,
+          `include: ${files} (its services and folders aren't shown in this preview, but Docker Compose applies them)`,
+        ),
+      )
+    }
   }
   const labelsBase = (key: string, value: string) => ['--label', `${LABEL_PROJECT}=${project}`, '--label', `${key}=${value}`]
 
@@ -441,6 +539,9 @@ export function parseCompose(
           createArgs.push(name)
         }
         checkNotOption(`${kind} name`, name)
+        // 볼륨이 배포판의 폴더나 장치를 가리킬 수 있다(`driver_opts: { type: none, o: bind, device: /srv }`).
+        const device = isMap(def?.driver_opts) ? asStr(def.driver_opts.device) : undefined
+        if (kind === 'volume' && device) docker.widening.push(tr(`볼륨 ${key}: driver_opts.device: ${device}`, `Volume ${key}: driver_opts.device: ${device}`))
         names.set(key, name)
         plans.push({ name, external, createArgs })
       }
@@ -477,10 +578,10 @@ export function parseCompose(
       if (available.has(dep)) continue
       available.add(dep)
       const p = defs.find(([n]) => n === dep)?.[2].join(', ') ?? ''
-      warnings.push(tr(`${dep}은(는) 꺼진 프로필(${p})에 있지만 ${by}이(가) 기대고 있어 함께 올립니다.`, `${dep} is in a profile that's off (${p}), but ${by} depends on it, so it's brought up too.`))
+      both(tr(`${dep}은(는) 꺼진 프로필(${p})에 있지만 ${by}이(가) 기대고 있어 함께 올립니다.`, `${dep} is in a profile that's off (${p}), but ${by} depends on it, so it's brought up too.`))
     }
   }
-  const ctx: Ctx = { project, dir, volumeNames: vol.names, networkNames: net.names, vars, warnings, available, allRestartPolicies: support.allRestartPolicies === true }
+  const ctx: Ctx = { project, dir, volumeNames: vol.names, networkNames: net.names, vars, warnings, docker, available, allRestartPolicies: support.allRestartPolicies === true }
   const services = new Map<string, ServicePlan>()
   let usesDefault = false
   for (const [name, def, serviceProfiles] of defs) {
@@ -495,7 +596,7 @@ export function parseCompose(
     const name = net.names.get('default') ?? `${project}_default`
     networks.unshift({ name, external: false, createArgs: ['network', 'create', ...labelsBase(LABEL_NETWORK, 'default'), name] })
   }
-  const ordered = orderServices(services, warnings)
+  const ordered = orderServices(services, both)
   return {
     project,
     file,
@@ -503,17 +604,18 @@ export function parseCompose(
     volumes: vol.plans,
     services: ordered,
     warnings,
+    docker,
     profiles,
     activeProfiles: [...new Set(active.filter((p) => p in profiles))].sort(),
   }
 }
 
 /** 의존 순서로 늘어놓는다(같은 단계 안에서는 이름 순). 없는 서비스·순환은 오류. */
-function orderServices(services: Map<string, ServicePlan>, warnings: string[]): ServicePlan[] {
+function orderServices(services: Map<string, ServicePlan>, both: (message: string) => void): ServicePlan[] {
   for (const plan of services.values()) {
     for (const [dep, wait] of plan.waits) {
       if (wait === 'healthy' && services.get(dep) && !services.get(dep)?.hasHealthcheck) {
-        warnings.push(
+        both(
           tr(
             `${plan.service}은(는) ${dep}이(가) 정상(healthy)이 되기를 기다리지만 ${dep}에 healthcheck가 없습니다. 이미지에도 없으면 기다리다 실패합니다.`,
             `${plan.service} waits for ${dep} to be healthy, but ${dep} has no healthcheck. If the image has none either, the wait fails.`,
@@ -575,7 +677,13 @@ function buildFormOf(name: string, value: Value, ctx: Ctx): BuildForm & { pull?:
     }
     for (const key of Object.keys(map)) {
       if (key.startsWith('x-') || ['context', 'dockerfile', 'args', 'target', 'no_cache', 'pull'].includes(key)) continue
-      warn(ctx, tr(`서비스 ${name}의 build '${key}'는 지원하지 않아 무시합니다.`, `Service ${name}: build '${key}' isn't supported and is ignored.`))
+      const widening = wideningBuildSetting(key, map[key])
+      if (widening) widen(ctx, name, widening)
+      warn(
+        ctx,
+        tr(`서비스 ${name}의 build '${key}'는 지원하지 않아 무시합니다.`, `Service ${name}: build '${key}' isn't supported and is ignored.`),
+        widening ? undefined : appliedByDocker({ ko: `서비스 ${name}의 build '${key}'`, en: `Service ${name}: build '${key}'` }),
+      )
     }
   }
   return form
@@ -673,6 +781,7 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
   checkNotOption('image', image)
   checkNotOption('container_name', container)
   const binds: string[] = []
+  const dockerBinds: string[] = []
   const notes: string[] = []
   const args = ['run', '--detach', '--name', container]
   const push = (flag: string, value: string) => args.push(flag, value)
@@ -691,7 +800,11 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
     if (cond === 'service_healthy') waits.push([dep, 'healthy'])
     else if (cond === 'service_completed_successfully') waits.push([dep, 'completed'])
     else if (cond !== '' && cond !== 'service_started') {
-      warn(ctx, tr(`서비스 ${name}: depends_on의 condition '${cond}'을(를) 몰라 시작 순서만 지킵니다.`, `Service ${name}: unknown depends_on condition '${cond}'; only the start order is kept.`))
+      warn(
+        ctx,
+        tr(`서비스 ${name}: depends_on의 condition '${cond}'을(를) 몰라 시작 순서만 지킵니다.`, `Service ${name}: unknown depends_on condition '${cond}'; only the start order is kept.`),
+        tr(`서비스 ${name}: depends_on의 condition '${cond}'을(를) 모릅니다. Docker Compose가 거부할 수 있습니다.`, `Service ${name}: unknown depends_on condition '${cond}'. Docker Compose may reject it.`),
+      )
     }
     dependsOn.push(dep)
   }
@@ -745,7 +858,7 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
         const suffix = asBool(item.read_only) === true ? ':ro' : ''
         if (kind === 'bind') {
           if (!source) throw new ComposeError(tr(`서비스 ${name}의 bind 볼륨에 source가 없습니다.`, `Service ${name}: a bind volume has no source.`))
-          push('--volume', `${bindSource(ctx, name, source, binds)}:${target}${suffix}`)
+          push('--volume', `${bindSource(ctx, name, source, binds, dockerBinds)}:${target}${suffix}`)
         } else if (kind === 'tmpfs') push('--tmpfs', target)
         else if (source) push('--volume', `${volumeName(source, ctx)}:${target}${suffix}`)
         else push('--volume', target)
@@ -757,7 +870,7 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
         else if (parts.length > 1) {
           const src = parts[0] ?? ''
           const rest = parts.slice(1).join(':')
-          if (looksLikeHostPath(src)) push('--volume', `${bindSource(ctx, name, src, binds)}:${rest}`)
+          if (looksLikeHostPath(src)) push('--volume', `${bindSource(ctx, name, src, binds, dockerBinds)}:${rest}`)
           else push('--volume', `${volumeName(src, ctx)}:${rest}`)
         }
       }
@@ -774,7 +887,11 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
     if (networkMode === 'host') notes.push(tr('호스트 네트워크', 'host network'))
     push('--network', networkMode)
   } else if (networkMode !== undefined) {
-    warn(ctx, tr(`서비스 ${name}의 network_mode '${networkMode}'는 지원하지 않아 기본 네트워크에 붙입니다.`, `Service ${name}: network_mode '${networkMode}' isn't supported; the default network is used.`))
+    warn(
+      ctx,
+      tr(`서비스 ${name}의 network_mode '${networkMode}'는 지원하지 않아 기본 네트워크에 붙입니다.`, `Service ${name}: network_mode '${networkMode}' isn't supported; the default network is used.`),
+      wideningSetting('network_mode', networkMode) ? undefined : appliedByDocker({ ko: `서비스 ${name}의 network_mode '${networkMode}'`, en: `Service ${name}: network_mode '${networkMode}'` }),
+    )
     usesDefault = true
   }
   if (networkMode === undefined || usesDefault) {
@@ -810,7 +927,11 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
     } else if (newer) {
       warn(ctx, tr(`서비스 ${name}의 restart: ${restart}는 wslc ${ALL_RESTART_POLICIES_SINCE}부터 지원하므로 무시합니다.`, `Service ${name}: restart: ${restart} needs wslc ${ALL_RESTART_POLICIES_SINCE} or later; ignored.`))
     } else {
-      warn(ctx, tr(`서비스 ${name}의 restart '${restart}'는 재시작 정책이 아니어서 무시합니다.`, `Service ${name}: restart '${restart}' isn't a restart policy; ignored.`))
+      warn(
+        ctx,
+        tr(`서비스 ${name}의 restart '${restart}'는 재시작 정책이 아니어서 무시합니다.`, `Service ${name}: restart '${restart}' isn't a restart policy; ignored.`),
+        tr(`서비스 ${name}의 restart '${restart}'는 재시작 정책이 아닙니다. Docker Compose가 거부할 수 있습니다.`, `Service ${name}: restart '${restart}' isn't a restart policy. Docker Compose may reject it.`),
+      )
     }
   }
   for (const [key, flag] of [
@@ -832,13 +953,25 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
     if (pullPolicy === 'always' || pullPolicy === 'missing' || pullPolicy === 'never') push('--pull', pullPolicy)
     else if (pullPolicy === 'if_not_present') push('--pull', 'missing')
     else if (pullPolicy === 'build' && build) alwaysBuild = true
-    else warn(ctx, tr(`서비스 ${name}의 pull_policy '${pullPolicy}'는 지원하지 않아 무시합니다.`, `Service ${name}: pull_policy '${pullPolicy}' isn't supported and is ignored.`))
+    else {
+      warn(
+        ctx,
+        tr(`서비스 ${name}의 pull_policy '${pullPolicy}'는 지원하지 않아 무시합니다.`, `Service ${name}: pull_policy '${pullPolicy}' isn't supported and is ignored.`),
+        appliedByDocker({ ko: `서비스 ${name}의 pull_policy '${pullPolicy}'`, en: `Service ${name}: pull_policy '${pullPolicy}'` }),
+      )
+    }
   }
   const grace = asStr(def.stop_grace_period)
   if (grace !== undefined) {
     const secs = parseDurationSecs(grace)
     if (secs !== undefined) push('--stop-timeout', String(secs))
-    else warn(ctx, tr(`서비스 ${name}의 stop_grace_period '${grace}'를 읽지 못해 무시합니다.`, `Service ${name}: couldn't read stop_grace_period '${grace}'; ignored.`))
+    else {
+      warn(
+        ctx,
+        tr(`서비스 ${name}의 stop_grace_period '${grace}'를 읽지 못해 무시합니다.`, `Service ${name}: couldn't read stop_grace_period '${grace}'; ignored.`),
+        tr(`서비스 ${name}의 stop_grace_period '${grace}'를 읽지 못했습니다. Docker Compose가 거부할 수 있습니다.`, `Service ${name}: couldn't read stop_grace_period '${grace}'. Docker Compose may reject it.`),
+      )
+    }
   }
   for (const [key, flag] of [
     ['cap_add', '--cap-add'],
@@ -887,8 +1020,15 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
   }
 
   for (const key of Object.keys(def)) {
-    if (key.startsWith('x-') || SUPPORTED_KEYS.has(key)) continue
-    warn(ctx, tr(`서비스 ${name}의 '${key}'는 지원하지 않아 무시합니다.`, `Service ${name}: '${key}' isn't supported and is ignored.`))
+    if (key.startsWith('x-')) continue
+    const widening = wideningSetting(key, def[key])
+    if (widening) widen(ctx, name, widening)
+    if (SUPPORTED_KEYS.has(key)) continue
+    warn(
+      ctx,
+      tr(`서비스 ${name}의 '${key}'는 지원하지 않아 무시합니다.`, `Service ${name}: '${key}' isn't supported and is ignored.`),
+      widening ? undefined : appliedByDocker({ ko: `서비스 ${name}의 '${key}'`, en: `Service ${name}: '${key}'` }),
+    )
   }
   // 진입점과 명령. wslc의 --entrypoint는 실행 파일 하나만 받으므로 나머지는 명령 앞에 붙인다.
   const entrypoint = commandList(def.entrypoint)
@@ -914,6 +1054,7 @@ function servicePlan(name: string, def: Mapping, file: string, ctx: Ctx): [Servi
     ports,
     networks: networksJoined,
     binds,
+    dockerBinds,
     notes,
     alwaysBuild,
   }

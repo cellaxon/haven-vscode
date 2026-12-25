@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.4 — 2026-12-26
+
+- Haven for VS Code is now open source under the MIT License.
+- Fix the Compose preview for Docker Engine. It said keys such as `include`, `secrets` and `privileged` were ignored,
+  but the distribution's `docker compose` applies them. The preview now says so, and lists the settings that widen
+  privileges or access at the top before you bring the project up.
+- The same preview now shows paths in the distribution (`/…`, `~/…`) as written instead of as Windows folders.
+- Refuse to copy container files to Windows when their name contains `\` or `:`, which Windows could read as another
+  folder, drive or stream.
+- Add Docker to the trademark and non-affiliation notice.
+
 ## 0.2.3 — 2026-12-22
 
 - `wslc` 3.1.0: Compose files can use `restart: unless-stopped` and `on-failure[:N]`, and container details show the
