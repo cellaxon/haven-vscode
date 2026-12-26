@@ -9,7 +9,7 @@ The interface is in English and Korean. It follows the VS Code display language;
 **[Product page and help](https://cellaxon.com/products/haven-vscode/)** ·
 [제품 소개와 도움말(한국어)](https://cellaxon.com/ko/products/haven-vscode/)
 
-> **Unofficial.** Not made, affiliated with or endorsed by Microsoft or Docker.
+> **Unofficial.** Not made by, affiliated with, or endorsed by Microsoft or Docker.
 
 ## Requirements
 
@@ -20,16 +20,18 @@ The interface is in English and Korean. It follows the VS Code display language;
 
 ## Getting started
 
-1. Make sure WSL includes `wslc` 3.0.5 or later (`wslc --version` in a terminal).
-2. Click the **Haven** icon in the Activity Bar. Your containers appear right away.
-3. If `wslc` can't be found, the sidebar shows a setup guide. To use a `wslc` somewhere else, set `haven.wslcPath`.
+1. Install **Haven for VS Code** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode) or
+   [Open VSX](https://open-vsx.org/extension/cellaxon/haven-vscode), or from a downloaded `.vsix` file.
+2. Make sure WSL includes `wslc` 3.0.5 or later (`wslc --version` in a terminal).
+3. Click the **Haven** icon in the Activity Bar. Your containers appear right away.
+4. If `wslc` can't be found, the sidebar shows a setup guide. To use a `wslc` somewhere else, set `haven.wslcPath`.
 
 Most actions are also in the Command Palette under **Haven:**.
 
 ## Features
 
 - **Haven sidebar** in the Activity Bar, laid out like Haven Desktop: Containers, Images, Volumes, Networks,
-  Ports, Activity & file transfers, Usage and System, each with a live count. A **Live** badge shows that
+  Ports, Activity & transfers, Usage and System, each with a live count. A **Live** badge shows that
   `wslc events` is connected; changes appear immediately and the list is also re-read every few seconds.
 - **Containers**: search, group by project label (Compose projects by default), start, stop, restart, kill,
   remove (one, a selection, or a whole project), prune stopped containers, export the filesystem to a tar file.
@@ -37,12 +39,12 @@ Most actions are also in the Command Palette under **Haven:**.
 - **Compose**: `wslc` has no Compose, so Haven reads the Compose file and runs the equivalent `network create`,
   `volume create` and `run` commands (with Docker Compose labels), waits for `depends_on` health and completion
   conditions, builds images from `build:`, and lets you bring the project down again. Right-click a
-  `compose.yaml` in the Explorer, or use **Compose** on the Containers page. Before anything runs you see the
-  services in the file, the Windows folders it will open to containers, profiles you can turn on, and warnings
-  for keys that aren't supported. With a Docker Engine, that distribution's `docker compose` reads the file itself
-  and also applies keys the preview doesn't show. Haven lists those, and puts the settings that widen
-  privileges or access, such as `privileged` and `include`, first. Services and folders that come from included
-  files aren't in the preview.
+  `compose.yaml` in the Explorer, or use **Compose** on the Containers page.
+  - **Preview**: before anything runs you see the services in the file, the Windows folders it will open to
+    containers, profiles you can turn on, and warnings for keys that aren't supported.
+  - **With a Docker Engine**, that distribution's `docker compose` reads the file itself and also applies keys the
+    preview doesn't show. Haven lists those, and puts the settings that widen privileges or access, such as
+    `privileged` and `include`, first. Services and folders that come from included files aren't in the preview.
 - **Container details** in an editor tab: state, health check with its recent results, command, ports
   (open in the browser or copy), mounts, networks, environment (values hidden unless you opt in) and labels.
   - **Logs**: follow, choose how many lines, filter, timestamps, wrap, copy and save.
@@ -80,7 +82,7 @@ Every destructive action asks for confirmation first.
 
 ## Settings
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
 | `haven.wslcPath` | | Full path to `wslc.exe` |
 | `haven.session` | | `wslc` session (`--session`) |
@@ -101,10 +103,13 @@ High-contrast themes always use the VS Code theme colors.
 
 ## Privacy
 
-Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The extension contacts
-the network only when you choose **Check for newer versions** on the Images page: it then asks the image's
+Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The extension itself
+contacts the network only when you choose **Check for newer versions** on the Images page: it then asks the image's
 registry for the current digest of the tag, anonymously (no login, no cookies, redirects are not followed, and
 token servers outside the registry's own domain are refused).
+
+When you pull, push or build an image, run an image that isn't on this computer yet, bring up a Compose project or log
+in to a registry, `wslc` or Docker does the work and connects to the registry or other servers it needs.
 
 The **Haven** output channel records the commands it runs; environment and build-argument values are masked
 there. The activity history (container and image names, exit codes) and the file transfer history (full paths)
@@ -112,15 +117,17 @@ are kept in VS Code's extension storage on this computer; the transfer history i
 
 ## Feedback
 
-Questions and problem reports: see the [product page](https://cellaxon.com/products/haven-vscode/).
+Questions and problem reports: see the [product page](https://cellaxon.com/products/haven-vscode/) or open a
+[GitHub issue](https://github.com/cellaxon/haven-vscode/issues).
 When reporting a problem, **System → Make a copy to send** creates a diagnostic log with your user folder, user
 name and computer name masked.
 
 ## License
 
-Haven for VS Code is released under the MIT License. The components it includes are listed, with their own licenses,
-in `THIRD-PARTY-NOTICES.md`.
+Haven for VS Code is released under the [MIT License](https://github.com/cellaxon/haven-vscode/blob/main/LICENSE).
+The components it includes are listed, with their own licenses, in
+[THIRD-PARTY-NOTICES.md](https://github.com/cellaxon/haven-vscode/blob/main/THIRD-PARTY-NOTICES.md).
 
 Microsoft, Windows and WSL are trademarks of the Microsoft group of companies. Visual Studio Code is a trademark of
 Microsoft. Docker and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States
-and/or other countries. Haven for VS Code is not made, affiliated with, endorsed or supported by Microsoft or Docker, Inc.
+and/or other countries. Haven for VS Code is not made by, affiliated with, endorsed by, or supported by Microsoft or Docker, Inc.

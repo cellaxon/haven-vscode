@@ -9,7 +9,7 @@ transfers and activity history all work the way they do in Haven Desktop, right 
 ![Container list and details](images/containers-en-dark-2026.png)
 
 > The screenshots in this guide use fictional sample data (demo mode). You'll see your own containers.
-> This extension is unofficial: it is not made, affiliated with or endorsed by Microsoft or Docker.
+> This extension is unofficial: it is not made by, affiliated with, or endorsed by Microsoft or Docker.
 
 ## Contents
 
@@ -27,7 +27,8 @@ transfers and activity history all work the way they do in Haven Desktop, right 
 12. [Docker Engine in WSL distributions](#docker-engine-in-wsl-distributions)
 13. [Theme and language](#theme-and-language)
 14. [Settings](#settings)
-15. [Troubleshooting](#troubleshooting)
+15. [Privacy](#privacy)
+16. [Troubleshooting](#troubleshooting)
 
 ## Getting started
 
@@ -38,7 +39,8 @@ transfers and activity history all work the way they do in Haven Desktop, right 
 
 **Install**
 
-1. Install *Haven for VS Code* from the Marketplace, or install a downloaded `.vsix` with
+1. Install *Haven for VS Code* from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode)
+   or [Open VSX](https://open-vsx.org/extension/cellaxon/haven-vscode), or install a downloaded `.vsix` with
    **Extensions view → `…` → Install from VSIX**.
 2. Click the **Haven** icon in the Activity Bar.
 3. When `wslc` is found, your containers appear right away. If it is missing or too old, the sidebar shows a
@@ -53,7 +55,7 @@ shows how many containers are running, and you're notified when one turns unheal
 | Where | What it does |
 |---|---|
 | Header | **Live** — connected to `wslc events`, so changes show at once (*Polling* when disconnected). `6/8` — running / all containers. Refresh, **Run** |
-| Icon tabs | Containers · Images · Volumes · Networks · Ports · Activity · Usage · System, each with a count. Widen the sidebar to see their names |
+| Icon tabs | Containers · Images · Volumes · Networks · Ports · Activity & transfers · Usage · System, each with a count. Widen the sidebar to see their names |
 | `…` in the view title | Compose up, pull/build/load images, create volumes and networks, prune, registry log in and out, and more |
 | Status bar | Running containers and how many are unhealthy. Click to open the sidebar |
 
@@ -201,7 +203,7 @@ The interface is in English and Korean. It follows the VS Code display language;
 
 ## Settings
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
 | `haven.wslcPath` | | Full path to `wslc.exe` |
 | `haven.session` | | `wslc` session (`--session`) |
@@ -220,9 +222,13 @@ The interface is in English and Korean. It follows the VS Code display language;
 
 ## Privacy
 
-Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The only network access is
-**Check for newer versions** on the Images page, which asks the image's registry for the tag's current digest
-anonymously (no login, no cookies). The **Haven** output channel records the commands it runs, with environment
+Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The extension itself
+contacts the network only for **Check for newer versions** on the Images page, which asks the image's registry for the
+tag's current digest anonymously (no login, no cookies). When you pull, push or build an image, run an image that isn't
+on this computer yet, bring up a Compose project or log in to a registry, `wslc` or Docker does the work and connects
+to the registry or other servers it needs.
+
+The **Haven** output channel records the commands it runs, with environment
 and build-argument values masked.
 
 ## Troubleshooting
