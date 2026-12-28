@@ -2,8 +2,8 @@
 
 ## 0.2.5 — 2026-12-28
 
-- Renamed from Haven for VS Code: the extension is now called CELLAXON Haven. Its ID, settings and commands stay the same.
-- Correct a few words in the README, the user guide and the Korean interface.
+- The extension is now called CELLAXON Haven. It was Haven for VS Code. Its ID, settings and commands stay the same.
+- Correct a few words in the README, the help and the Korean interface.
 
 ## 0.2.4 — 2026-12-26
 
