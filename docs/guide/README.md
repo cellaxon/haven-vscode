@@ -1,10 +1,10 @@
-# Haven for VS Code — User Guide
+# CELLAXON Haven help
 
 [한국어](README.ko.md)
 
-Haven for VS Code lets you manage containers you run with `wslc`, the container tool included with WSL, without
-leaving VS Code. Containers, Compose projects, logs, resource usage, images, volumes, networks, ports, file
-transfers and activity history all work the way they do in Haven Desktop, right in the editor.
+CELLAXON Haven is a VS Code extension for managing WSL containers without leaving the editor. It works with `wslc`, the
+container tool included with WSL. Containers, Compose projects, logs, resource usage, images, volumes, networks, ports, file
+transfers and activity history all work the way they do in CELLAXON Haven Desktop, our Windows app, right in the editor.
 
 ![Container list and details](images/containers-en-dark-2026.png)
 
@@ -39,7 +39,7 @@ transfers and activity history all work the way they do in Haven Desktop, right 
 
 **Install**
 
-1. Install *Haven for VS Code* from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode)
+1. Install *CELLAXON Haven* from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode)
    or [Open VSX](https://open-vsx.org/extension/cellaxon/haven-vscode), or install a downloaded `.vsix` with
    **Extensions view → `…` → Install from VSIX**.
 2. Click the **Haven** icon in the Activity Bar.
@@ -54,7 +54,7 @@ shows how many containers are running, and you're notified when one turns unheal
 
 | Where | What it does |
 |---|---|
-| Header | **Live** — connected to `wslc events`, so changes show at once (*Polling* when disconnected). `6/8` — running / all containers. Refresh, **Run** |
+| Header | **Live**: connected to `wslc events`, so changes show at once (*Polling* when disconnected). `6/8`: running / all containers. Refresh, **Run** |
 | Icon tabs | Containers · Images · Volumes · Networks · Ports · Activity & transfers · Usage · System, each with a count. Widen the sidebar to see their names |
 | `…` in the view title | Compose up, pull/build/load images, create volumes and networks, prune, registry log in and out, and more |
 | Status bar | Running containers and how many are unhealthy. Click to open the sidebar |
@@ -85,18 +85,18 @@ Every destructive action asks for confirmation first.
 Click a row to open its details in an editor tab. **Terminal** opens a shell in the VS Code terminal
 (`wslc exec -it`); **Console** attaches to the main process.
 
-**Info** — state, health check with its recent results, command, ports (open in the browser or copy), mounts,
+**Info**: state, health check with its recent results, command, ports (open in the browser or copy), mounts,
 networks, environment (values hidden by default) and labels.
 
-**Logs** — follow, choose how many lines, filter, timestamps, wrap, copy and save to a file.
+**Logs**: follow, choose how many lines, filter, timestamps, wrap, copy and save to a file.
 
 ![Logs](images/logs-en-dark-2026.png)
 
-**Usage** — CPU and memory with a short history, network and disk I/O.
+**Usage**: CPU and memory with a short history, network and disk I/O.
 
 ![Container usage](images/usage-en-dark-2026.png)
 
-**Files** — a Windows folder on the left, a container folder on the right.
+**Files**: a Windows folder on the left, a container folder on the right.
 
 ![Files](images/files-en-dark-2026.png)
 
@@ -154,8 +154,8 @@ completion conditions and builds images from `build:`.
 
 ## Activity and file transfers
 
-**Activity** collects what happened — containers starting and stopping, health changes, image pulls, volumes
-created — in time order. Filter by kind or search by name.
+**Activity** collects what happened in time order: containers starting and stopping, health changes, image pulls, volumes
+created. Filter by kind or search by name.
 
 ![Activity](images/activity-en-dark-2026.png)
 
@@ -225,7 +225,7 @@ The interface is in English and Korean. It follows the VS Code display language;
 Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The extension itself
 contacts the network only for **Check for newer versions** on the Images page, which asks the image's registry for the
 tag's current digest anonymously (no login, no cookies). When you pull, push or build an image, run an image that isn't
-on this computer yet, bring up a Compose project or log in to a registry, `wslc` or Docker does the work and connects
+on this PC yet, bring up a Compose project or log in to a registry, `wslc` or Docker does the work and connects
 to the registry or other servers it needs.
 
 The **Haven** output channel records the commands it runs, with environment

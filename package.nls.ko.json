@@ -1,5 +1,5 @@
 {
-  "extension.description": "VS Code에서 WSL 컨테이너(wslc)를 관리합니다: 컨테이너, 로그, 사용량, 이미지, 볼륨, 네트워크, 포트. 편집기 안의 Haven Desktop.",
+  "extension.description": "WSL 컨테이너(wslc)를 관리하는 VS Code 확장입니다. 컨테이너, 로그, 사용량, 이미지, 볼륨, 네트워크, 포트를 편집기 안에서 다룹니다.",
   "view.sidebar": "Haven",
   "command.refresh": "새로 고침",
   "command.runContainer": "컨테이너 실행…",

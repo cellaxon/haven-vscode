@@ -1,6 +1,6 @@
 # Third-party notices
 
-Haven for VS Code bundles the following components in `dist`. Each remains under its own license.
+CELLAXON Haven bundles the following components in `dist`. Each remains under its own license.
 
 | Component | Version | License | Copyright |
 |---|---|---|---|
@@ -34,4 +34,4 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-The Haven color palette and logo come from Haven Desktop (CELLAXON Inc.).
+The Haven color palette and logo come from CELLAXON Haven Desktop (CELLAXON Inc.).

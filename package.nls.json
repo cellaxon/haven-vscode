@@ -1,5 +1,5 @@
 {
-  "extension.description": "Manage WSL containers (wslc) from VS Code: containers, logs, usage, images, volumes, networks and ports. The Haven Desktop experience in your editor.",
+  "extension.description": "A VS Code extension that manages WSL containers (wslc): containers, logs, usage, images, volumes, networks and ports, without leaving the editor.",
   "view.sidebar": "Haven",
   "command.refresh": "Refresh",
   "command.runContainer": "Run Container…",

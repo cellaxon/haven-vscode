@@ -886,7 +886,7 @@ export class Actions {
     const personal = personalFromEnv()
     const info = this.store.info
     const header = [
-      '# Haven for VS Code diagnostic report',
+      '# CELLAXON Haven diagnostic report (VS Code extension)',
       `extension: ${String(vscode.extensions.getExtension('cellaxon.haven-vscode')?.packageJSON.version ?? '?')}`,
       `vscode: ${vscode.version}`,
       `wslc: ${info?.version ?? (this.store.connection.status === 'ready' ? this.store.connection.version : this.store.connection.status)}`,

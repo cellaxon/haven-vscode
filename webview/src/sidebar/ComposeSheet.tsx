@@ -55,7 +55,7 @@ export function ComposeSheet(props: { engine: string; compose: ComposeState; onC
             <p className="small compose-engine">
               {fill(
                 tr(
-                  '{e} 배포판의 docker compose가 이 파일을 직접 읽어 올립니다. 이 미리보기는 Haven이 읽은 것이라 실제로 올라가는 것과 다를 수 있습니다(include로 불러온 서비스, Windows 환경 변수 값 등).',
+                  '{e} 배포판의 docker compose가 이 파일을 직접 읽어 올립니다. 이 미리 보기는 Haven이 읽은 것이라 실제로 올라가는 것과 다를 수 있습니다(include로 불러온 서비스, Windows 환경 변수 값 등).',
                   "The {e} distribution's docker compose reads this file itself and brings it up. This preview is Haven's own reading, so what actually runs can differ (for example included services and values from Windows environment variables).",
                 ),
                 { e: props.engine },
@@ -68,7 +68,7 @@ export function ComposeSheet(props: { engine: string; compose: ComposeState; onC
               <div>
                 <strong>{fill(tr('권한이나 접근 범위를 넓히는 설정 ({n})', 'Settings that widen privileges or access ({n})'), { n: widening.length })}</strong>
                 <div className="small">
-                  {tr('아래 설정은 이 미리보기의 서비스 목록에 다 나오지 않지만 Docker Compose가 적용합니다. 믿을 수 있는 파일인지 확인하세요.', "The service list in this preview doesn't show all of these, but Docker Compose applies them. Make sure you trust this file.")}
+                  {tr('아래 설정은 이 미리 보기의 서비스 목록에 다 나오지 않지만 Docker Compose가 적용합니다. 믿을 수 있는 파일인지 확인하세요.', "The service list in this preview doesn't show all of these, but Docker Compose applies them. Make sure you trust this file.")}
                 </div>
                 <ul className="plain small mono">
                   {widening.map((w) => (

@@ -1,8 +1,8 @@
 {
   "name": "haven-vscode",
-  "displayName": "Haven for VS Code",
+  "displayName": "CELLAXON Haven",
   "description": "%extension.description%",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "publisher": "cellaxon",
   "license": "MIT",

@@ -1,8 +1,8 @@
-# Haven for VS Code
+# CELLAXON Haven
 
-Manage containers you run with `wslc`, the container tool included with WSL, without leaving VS Code.
-It brings the everyday work of Haven Desktop into the editor: containers, Compose projects, logs, resource usage,
-images, volumes, networks, ports, file transfers and an activity history.
+CELLAXON Haven is a VS Code extension for managing WSL containers without leaving the editor. It works with `wslc`, the container tool included with WSL.
+Haven brings the everyday work of CELLAXON Haven Desktop, our upcoming Windows app, into the editor: containers, Compose projects, logs, resource usage,
+images, volumes, networks, ports, file transfers and an activity history. Until version 0.2.4 the extension was called Haven for VS Code.
 
 The interface is in English and Korean. It follows the VS Code display language; set `haven.language` to choose.
 
@@ -20,7 +20,7 @@ The interface is in English and Korean. It follows the VS Code display language;
 
 ## Getting started
 
-1. Install **Haven for VS Code** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode) or
+1. Install **CELLAXON Haven** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=cellaxon.haven-vscode) or
    [Open VSX](https://open-vsx.org/extension/cellaxon/haven-vscode), or from a downloaded `.vsix` file.
 2. Make sure WSL includes `wslc` 3.0.5 or later (`wslc --version` in a terminal).
 3. Click the **Haven** icon in the Activity Bar. Your containers appear right away.
@@ -105,15 +105,15 @@ High-contrast themes always use the VS Code theme colors.
 
 Everything runs locally through `wslc` (and `wsl.exe` for Docker engines you turn on). The extension itself
 contacts the network only when you choose **Check for newer versions** on the Images page: it then asks the image's
-registry for the current digest of the tag, anonymously (no login, no cookies, redirects are not followed, and
+registry for the current digest of the tag, anonymously (no login, no cookies, redirects aren't followed, and
 token servers outside the registry's own domain are refused).
 
-When you pull, push or build an image, run an image that isn't on this computer yet, bring up a Compose project or log
+When you pull, push or build an image, run an image that isn't on this PC yet, bring up a Compose project or log
 in to a registry, `wslc` or Docker does the work and connects to the registry or other servers it needs.
 
 The **Haven** output channel records the commands it runs; environment and build-argument values are masked
 there. The activity history (container and image names, exit codes) and the file transfer history (full paths)
-are kept in VS Code's extension storage on this computer; the transfer history isn't synced.
+are kept in VS Code's extension storage on this PC; the transfer history isn't synced.
 
 ## Feedback
 
@@ -124,10 +124,10 @@ name and computer name masked.
 
 ## License
 
-Haven for VS Code is released under the [MIT License](https://github.com/cellaxon/haven-vscode/blob/main/LICENSE).
+Haven is released under the [MIT License](https://github.com/cellaxon/haven-vscode/blob/main/LICENSE).
 The components it includes are listed, with their own licenses, in
 [THIRD-PARTY-NOTICES.md](https://github.com/cellaxon/haven-vscode/blob/main/THIRD-PARTY-NOTICES.md).
 
 Microsoft, Windows and WSL are trademarks of the Microsoft group of companies. Visual Studio Code is a trademark of
 Microsoft. Docker and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States
-and/or other countries. Haven for VS Code is not made by, affiliated with, endorsed by, or supported by Microsoft or Docker, Inc.
+and/or other countries. CELLAXON Haven is not made by, affiliated with, endorsed by, or supported by Microsoft or Docker, Inc.

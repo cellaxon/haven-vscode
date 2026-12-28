@@ -373,7 +373,7 @@ function warn(ctx: Ctx, message: string, docker?: string): void {
 
 /** 미리 보기가 읽지 않지만 `docker compose`는 적용하는 키. */
 function appliedByDocker(what: { ko: string; en: string }): string {
-  return tr(`${what.ko}는 이 미리보기에는 나오지 않지만 Docker Compose가 적용합니다.`, `${what.en} isn't shown in this preview, but Docker Compose applies it.`)
+  return tr(`${what.ko}는 이 미리 보기에는 나오지 않지만 Docker Compose가 적용합니다.`, `${what.en} isn't shown in this preview, but Docker Compose applies it.`)
 }
 
 function widen(ctx: Ctx, service: string, setting: string): void {
@@ -512,7 +512,7 @@ export function parseCompose(
       const files = items.flatMap((i) => stringList(isMap(i) ? i.path : i)).join(', ')
       docker.widening.push(
         tr(
-          `include: ${files} (이 파일의 서비스와 폴더는 이 미리보기에 나오지 않지만 Docker Compose가 적용합니다)`,
+          `include: ${files} (이 파일의 서비스와 폴더는 이 미리 보기에 나오지 않지만 Docker Compose가 적용합니다)`,
           `include: ${files} (its services and folders aren't shown in this preview, but Docker Compose applies them)`,
         ),
       )

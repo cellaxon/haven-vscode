@@ -418,8 +418,8 @@ describe('compose steps', () => {
       setLocale('ko')
       const p = plan('include: x.yaml\nservices:\n  a:\n    image: x\n    read_only: true\n    privileged: true\n')
       expect(p.warnings.some((w) => w.includes("'read_only'는 지원하지 않아 무시합니다"))).toBe(true)
-      expect(p.docker.warnings).toEqual(["서비스 a의 'read_only'는 이 미리보기에는 나오지 않지만 Docker Compose가 적용합니다."])
-      expect(p.docker.widening).toEqual(['include: x.yaml (이 파일의 서비스와 폴더는 이 미리보기에 나오지 않지만 Docker Compose가 적용합니다)', '서비스 a: privileged: true'])
+      expect(p.docker.warnings).toEqual(["서비스 a의 'read_only'는 이 미리 보기에는 나오지 않지만 Docker Compose가 적용합니다."])
+      expect(p.docker.widening).toEqual(['include: x.yaml (이 파일의 서비스와 폴더는 이 미리 보기에 나오지 않지만 Docker Compose가 적용합니다)', '서비스 a: privileged: true'])
     } finally {
       setLocale('en')
     }

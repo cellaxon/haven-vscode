@@ -197,7 +197,7 @@ export function FilesTab(props: { canExec: boolean; active: boolean; name: strin
       />
       <p className="muted small hint file-hint">
         {tr(
-          '두 번 누르거나 Enter로 열기 · Backspace로 위 폴더 · Ctrl/Shift로 여러 개 · 끌어 건너편에 놓거나 가운데 단추 · VS Code 탐색기에서 Shift를 누른 채 끌어 놓기',
+          '두 번 누르거나 Enter로 열기 · Backspace로 위 폴더 · Ctrl/Shift로 여러 개 · 끌어 건너편에 놓거나 가운데 버튼 · VS Code 탐색기에서 Shift를 누른 채 끌어 놓기',
           'Double-click or Enter to open · Backspace for the folder above · Ctrl/Shift to select several · Drag across or use the middle buttons · Shift-drag from the VS Code Explorer',
         )}
       </p>

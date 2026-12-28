@@ -1,4 +1,4 @@
-# Developing Haven for VS Code
+# Developing CELLAXON Haven
 
 This file is for people working on the extension. The published listing (Open VSX / Marketplace) shows
 `README.md` only, so keep that file about using the extension.
@@ -25,7 +25,7 @@ Live E2E tests (`test:live:compose`, `test:e2e`, `test:e2e:vscode`) create only 
 ## Layout
 
 - `src/extension` — extension host (Node, bundled by esbuild). `src/extension/wslc` and `compose.ts` are ports
-  of Haven Desktop's `wslc-core`; `engines.ts` adds Docker Engine in WSL distributions.
+  of CELLAXON Haven Desktop's `wslc-core`; `engines.ts` adds Docker Engine in WSL distributions.
 - `src/shared` — message protocol and view models shared with the webviews.
 - `webview` — React 19 sidebar and detail panel (Vite), type-checked with TypeScript 7.
 - `docs/guide` — the user guide with screenshots (also the source for the product page).
